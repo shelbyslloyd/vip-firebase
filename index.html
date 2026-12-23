@@ -67,6 +67,173 @@
     .pass-toggle-btn { position: absolute; right: 8px; top: 4px; background: transparent; border: none; cursor: pointer; }
     .login-links { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; font-size: 12px; }
     .link-btn { background: none; border: none; color: #1d4ed8; cursor: pointer; padding: 0; }
+    #view-candidatos:not(.active) #costaHostSlot,
+    #view-candidatos:not(.active) #costaModuleRoot {
+      display: none !important;
+      min-height: 0 !important;
+      height: 0 !important;
+      margin: 0 !important;
+      padding: 0 !important;
+    }
+    #view-candidatos.active #costaHostSlot,
+    #view-candidatos.active #costaModuleRoot {
+      min-height: 0 !important;
+      height: auto !important;
+      margin-top: 0 !important;
+      padding-top: 0 !important;
+    }
+    #costaModuleRoot .costa-kpis-bar {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    #costaModuleRoot .costa-kpi {
+      background: #fff;
+      border: 1px solid var(--border-subtle, #e2e8f0);
+      border-radius: 10px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    #costaModuleRoot .costa-kpi-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted, #64748b);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+    #costaModuleRoot .costa-kpi-val {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--navy, #0f172a);
+      line-height: 1.15;
+    }
+    #costaModuleRoot .costa-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 10px;
+      background: #f8fafc;
+      border: 1px solid var(--border-subtle, #e2e8f0);
+      border-radius: 10px;
+      padding: 8px;
+    }
+    #costaModuleRoot .costa-search {
+      flex: 1 1 240px;
+      min-width: 200px;
+      padding: 8px 11px;
+      border: 1px solid var(--border-subtle, #cbd5e1);
+      border-radius: 8px;
+      background: #fff;
+      font-family: inherit;
+      font-size: 13px;
+    }
+    #costaModuleRoot .costa-select {
+      padding: 8px 10px;
+      border: 1px solid var(--border-subtle, #cbd5e1);
+      border-radius: 8px;
+      background: #fff;
+      font-family: inherit;
+      font-size: 13px;
+    }
+    #costaModuleRoot .costa-toolbar-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+    #costaModuleRoot .costa-subbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    #costaModuleRoot .chip-bar { display: flex; flex-wrap: wrap; gap: 6px; }
+    #costaModuleRoot .costa-meta { font-size: 12px; color: var(--muted, #64748b); font-weight: 600; }
+    #costaModuleRoot .table-wrap {
+      max-height: 68vh;
+      overflow: auto;
+      border: 1px solid var(--border-subtle, #e2e8f0);
+      border-radius: 10px;
+      background: #fff;
+    }
+    #costaModuleRoot thead th {
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      background: #0f172a;
+      color: #fff;
+      font-size: 11.5px;
+      white-space: nowrap;
+    }
+    #costaModuleRoot .cand-row { cursor: pointer; transition: filter 0.15s ease; }
+    #costaModuleRoot .cand-row:hover td { filter: brightness(0.96); }
+    #costaModuleRoot .prog-mini {
+      display: inline-block;
+      width: 60px;
+      height: 8px;
+      background: rgba(15, 23, 42, 0.12);
+      border-radius: 999px;
+      overflow: hidden;
+      vertical-align: middle;
+      margin-right: 6px;
+    }
+    #costaModuleRoot .prog-mini > span { display: block; height: 100%; background: #0f766e; }
+    #costaModuleRoot .costa-overview-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 12px;
+    }
+    #costaModuleRoot .costa-card-compact {
+      border: 1px solid var(--border-subtle, #cbd5e1);
+      border-radius: 10px;
+      padding: 12px;
+      background: #fff;
+      cursor: pointer;
+    }
+    #costaModuleRoot .costa-card-compact.is-priority {
+      border-color: #0f766e;
+      box-shadow: 0 0 0 1px rgba(15, 118, 110, 0.25);
+    }
+    #costaModuleRoot .costa-card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      gap: 8px;
+    }
+    #costaModuleRoot .costa-card-title { font-size: 13px; font-weight: 800; color: var(--navy, #0f172a); }
+    #costaModuleRoot .costa-total-pill {
+      background: #0f172a;
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+    #costaModuleRoot .costa-mini-subcards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+      gap: 6px;
+    }
+    #costaModuleRoot .costa-mini-subcard {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 6px 8px;
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+    }
+    #costaModuleRoot .costa-empty {
+      padding: 28px 16px;
+      text-align: center;
+      color: var(--muted, #64748b);
+      background: #fff;
+      border: 1px dashed var(--border-subtle, #cbd5e1);
+      border-radius: 10px;
+      font-size: 13px;
+    }
   </style>
 </head>
 <body>
@@ -132,14 +299,14 @@
           <button type="button" class="btn btn-outline" id="btnMotorPanel" data-cat="neutro" onclick="ejecutarAccion('motor')">Alertas</button>
           <button type="button" class="btn btn-dark" id="btnReportePanel" data-cat="neutro" onclick="ejecutarAccion('reporte')">Reporte</button>
           <button type="button" class="btn btn-success" id="btnNuevoCand" data-cat="candidatos" style="display:none;" onclick="abrirModalNuevo()">Nuevo Candidato</button>
-          <button type="button" class="btn btn-outline" id="btnModoCosta" data-cat="candidatos" style="display:none;" onclick="alternarModoVistaCosta()">Vista Grupos</button>
+          <button type="button" class="btn btn-outline" id="btnModoCosta" data-cat="candidatos" style="display:none;" onclick="window.CostaMod?.alternarModoVista?.()">Vista Grupos</button>
           <button type="button" class="btn btn-outline" id="btnAgruparCand" data-cat="candidatos" style="display:none;" onclick="ejecutarAccion('agrupar')">Reordenar</button>
           <button type="button" class="btn btn-primary" id="btnNuevoStcw" data-cat="stcw" style="display:none;" onclick="abrirModalStcwNuevo()">Nuevo STCW</button>
           <button type="button" class="btn btn-success" id="btnPreAgregarCandidato" data-cat="preentrevista" style="display:none;" onclick="abrirModalPreNuevo()">Agregar Candidato</button>
           <button type="button" class="btn btn-dark" id="btnPreGenerarCodigos" data-cat="preentrevista" style="display:none;" onclick="generarCodigosPreFaltantes()">Generar N.º de Archivo faltantes</button>
           <button type="button" class="btn btn-outline" id="btnRefrescarMetas" data-cat="targets" style="display:none;" onclick="cargarDatos(true)">Actualizar Metas</button>
           <button type="button" class="btn btn-outline" id="btnRefrescarLogs" data-cat="logs" style="display:none;" onclick="cargarDatos(true)">Actualizar Bitácora</button>
-          <button type="button" class="btn btn-primary" id="btnNuevoUsuario" data-cat="usuarios" style="display:none;" onclick="abrirModalNuevo()">Nuevo Usuario</button>
+          <button type="button" class="btn btn-primary" id="btnNuevoUsuario" data-cat="usuarios" style="display:none;" onclick="window.UsuariosMod?.abrirModalNuevo?.()">Nuevo Usuario</button>
         </div>
       </div>
 
@@ -173,7 +340,35 @@
 
       <div id="view-candidatos" class="view-section panel">
         <div id="costaHostSlot">
-          <div class="table-wrap"><table><thead><tr><th>ID</th><th>Candidato</th><th>Posición</th><th>Barco</th><th>Embarque</th><th>Compliance</th><th>Estatus</th><th>Acción</th></tr></thead><tbody id="tbodyCostaCandidatos"></tbody></table></div>
+          <div id="costaModuleRoot" data-sheet-master="Master Costa Candidates Listing" data-sheet-params="Parametros" style="display:none;">
+            <div id="costaKpisBar" class="costa-kpis-bar"></div>
+            <div class="costa-toolbar">
+              <input id="filtroTexto" type="text" class="costa-search" placeholder="Buscar ID, nombre, posición, pasaporte, correo..." oninput="window.CostaMod.render()">
+              <select id="filtroEstatus" class="costa-select" aria-label="Filtrar por estatus" onchange="window.CostaMod.render()">
+                <option value="">Todos los estatus</option>
+              </select>
+              <select id="filtroBarco" class="costa-select" aria-label="Filtrar por barco" onchange="window.CostaMod.render()">
+                <option value="">Todos los barcos</option>
+              </select>
+              <div class="costa-toolbar-actions">
+                <button type="button" id="btnModoCosta" class="btn btn-outline" onclick="window.CostaMod.alternarModoVista()">Vista Grupos</button>
+                <button type="button" class="btn btn-outline" onclick="window.CostaMod.limpiarFiltros()">Limpiar</button>
+                <button type="button" class="btn btn-primary" onclick="window.CostaMod.recargar(true)">Actualizar Master</button>
+              </div>
+            </div>
+            <div class="costa-subbar">
+              <div id="costaQuickChips" class="chip-bar">
+                <button type="button" class="chip-btn active" onclick="window.CostaMod.aplicarChip('todos', this)">Todos</button>
+                <button type="button" class="chip-btn" onclick="window.CostaMod.aplicarChip('pre embark', this)">Pre embark</button>
+                <button type="button" class="chip-btn" onclick="window.CostaMod.aplicarChip('available planning', this)">Available Planning</button>
+                <button type="button" class="chip-btn" onclick="window.CostaMod.aplicarChip('embarked', this)">Embarked</button>
+                <button type="button" class="chip-btn" onclick="window.CostaMod.aplicarChip('pendientes_doc', this)">Docs &lt; 100%</button>
+              </div>
+              <div id="costaResultadosMeta" class="costa-meta"></div>
+            </div>
+            <div id="costaTarjetasContenedor"></div>
+          </div>
+          <div class="table-wrap" style="display:none;"><table><thead><tr><th>ID</th><th>Candidato</th><th>Posición</th><th>Barco</th><th>Embarque</th><th>Compliance</th><th>Estatus</th><th>Acción</th></tr></thead><tbody id="tbodyCostaCandidatos"></tbody></table></div>
         </div>
       </div>
 
@@ -191,7 +386,7 @@
       </div>
 
       <div id="view-targets" class="view-section panel">
-        <div style="margin-bottom:10px;"><button type="button" class="btn btn-primary" onclick="abrirModalMeta()">Nueva Meta</button></div>
+        <div style="margin-bottom:10px;"><button type="button" class="btn btn-primary" onclick="abrirModalMetaNuevo()">Nueva Meta</button></div>
         <div class="table-wrap"><table><thead><tr><th>Compañía</th><th>Departamento</th><th>Posición</th><th>Idiomas</th><th>Meta</th><th>En Proceso</th><th>Faltantes</th><th>Estatus</th></tr></thead><tbody id="tbodyTargets"></tbody></table></div>
       </div>
 
@@ -212,7 +407,31 @@
       </div>
 
       <div id="view-usuarios" class="view-section panel">
-        <div id="usuariosHostSlot"><p style="color:var(--muted);">Gestión de usuarios pendiente de habilitar con Firebase Auth.</p></div>
+        <div id="usuariosHostSlot">
+          <div id="usuariosModuleRoot" style="display:none;">
+            <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px;">
+              <input id="filtroUsuariosTexto" type="text" placeholder="Buscar por nombre, correo o rol..." oninput="window.UsuariosMod.render()" style="flex:1;min-width:220px;padding:8px 11px;border:1px solid var(--border-subtle);border-radius:8px;background:#fff;">
+              <select id="filtroUsuariosRol" aria-label="Filtrar por rol" onchange="window.UsuariosMod.render()" style="padding:8px 10px;border:1px solid var(--border-subtle);border-radius:8px;background:#fff;">
+                <option value="">Todos los roles</option>
+                <option value="Admin">Admin</option>
+                <option value="Coordinador">Coordinador</option>
+                <option value="Depuracion">Depuracion</option>
+                <option value="STCW">STCW</option>
+                <option value="Lectura">Lectura</option>
+              </select>
+              <button type="button" class="btn btn-outline" onclick="window.UsuariosMod.recargar(true)">Actualizar</button>
+              <button type="button" class="btn btn-primary" onclick="window.UsuariosMod.abrirModalNuevo()">Nuevo Usuario</button>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr><th>Correo</th><th>Nombre</th><th>Rol</th><th>Estado</th><th>Acciones</th></tr>
+                </thead>
+                <tbody id="tbodyUsuariosApp"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
       </div>
     </main>
   </div>
@@ -409,56 +628,107 @@
         <div class="field"><label for="metaPeriodo">Periodo</label><input type="text" id="metaPeriodo"></div>
         <div class="field"><label for="metaEstatus">Estatus</label><input type="text" id="metaEstatus"></div>
       </div>
-      <div style="margin-top:14px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;">
-        <button type="button" class="btn btn-danger" id="btnEliminarMeta" onclick="eliminarMetaActual()">Eliminar</button>
+      <div style="margin-top:16px;display:flex;justify-content:space-between;gap:8px;">
+        <button type="button" class="btn btn-danger" id="btnEliminarMeta" style="display:none;" onclick="eliminarMetaActual()">Eliminar</button>
         <button type="button" class="btn btn-primary" onclick="guardarMetaNaviera()">Guardar Meta</button>
       </div>
     </div>
   </div>
 
-  <div class="toast" id="toast" style="z-index:120;display:none;"></div>
+  <div class="modal-backdrop" id="modalPlantillasBackdrop" style="z-index:102;display:none;">
+    <div class="modal" style="max-width:860px;width:94vw;">
+      <div class="modal-header">
+        <div>
+          <h3 style="font-size:16px;font-weight:800;margin:0;">Gestor de Plantillas de Correo</h3>
+          <span style="font-size:11.5px;color:var(--muted);">Crea, edita, duplica y previsualiza plantillas HTML o texto.</span>
+        </div>
+        <button type="button" class="btn btn-outline" onclick="cerrarModalPlantillas()">Cerrar</button>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px;">
+        <select id="selPlantillaConfig" onchange="cargarPlantillaEnForm()" style="flex:1;min-width:240px;padding:8px;border:1px solid var(--border-subtle);border-radius:8px;">
+          <option value="">-- Nueva plantilla --</option>
+        </select>
+        <button type="button" class="btn btn-outline" onclick="nuevaPlantillaForm()">Nueva</button>
+        <button type="button" class="btn btn-outline" id="btnDuplicarPlantilla" onclick="duplicarPlantillaActual()" style="display:none;">Duplicar</button>
+        <button type="button" class="btn btn-danger" id="btnEliminarPlantilla" onclick="eliminarPlantillaActual()" style="display:none;">Eliminar</button>
+      </div>
+      <div style="display:flex;gap:6px;margin-bottom:12px;border-bottom:1px solid var(--border-subtle);padding-bottom:8px;">
+        <button type="button" class="btn btn-outline" id="tabTplEditor" onclick="cambiarTabPlantilla('editor')">Editor</button>
+        <button type="button" class="btn btn-outline" id="tabTplPreview" onclick="cambiarTabPlantilla('preview')">Vista Previa</button>
+      </div>
+      <div id="tplPanelEditor">
+        <input type="hidden" id="tplFila">
+        <div class="form-grid">
+          <div class="field"><label for="tplId">ID Plantilla</label><input type="text" id="tplId" placeholder="Ej: 1, 2, 6, 14"></div>
+          <div class="field"><label for="tplNombre">Nombre Plantilla</label><input type="text" id="tplNombre" placeholder="Ej: Potential Candidate"></div>
+        </div>
+        <div class="field" style="margin-top:10px;"><label for="tplAsunto">Asunto</label><input type="text" id="tplAsunto" placeholder="Asunto del correo"></div>
+        <div style="margin-top:10px;">
+          <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:6px;">
+            <span style="font-size:11.5px;color:var(--muted);">Insertar variable:</span>
+            <button type="button" class="btn btn-outline" style="padding:3px 8px;font-size:11px;" onclick="insertarVariableTpl('{{NOMBRE}}')">{{NOMBRE}}</button>
+            <button type="button" class="btn btn-outline" style="padding:3px 8px;font-size:11px;" onclick="insertarVariableTpl('{{POSICION}}')">{{POSICION}}</button>
+            <button type="button" class="btn btn-outline" style="padding:3px 8px;font-size:11px;" onclick="insertarVariableTpl('{{compania}}')">{{compania}}</button>
+            <button type="button" class="btn btn-outline" style="padding:3px 8px;font-size:11px;" onclick="insertarVariableTpl('{{barco}}')">{{barco}}</button>
+            <button type="button" class="btn btn-outline" style="padding:3px 8px;font-size:11px;" onclick="insertarVariableTpl('{{puerto}}')">{{puerto}}</button>
+            <button type="button" class="btn btn-outline" style="padding:3px 8px;font-size:11px;" onclick="insertarVariableTpl('{{fechaEmb}}')">{{fechaEmb}}</button>
+            <button type="button" class="btn btn-outline" style="padding:3px 8px;font-size:11px;" onclick="insertarVariableTpl('{{compliance}}')">{{compliance}}</button>
+            <button type="button" class="btn btn-outline" style="padding:3px 8px;font-size:11px;" onclick="insertarVariableTpl('{{extra}}')">{{extra}}</button>
+          </div>
+          <div class="field"><label for="tplCuerpo">Cuerpo (HTML o texto)</label><textarea id="tplCuerpo" rows="11" placeholder="Pega aquí el HTML o texto de la plantilla..."></textarea></div>
+        </div>
+        <div style="margin-top:12px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+          <label style="display:flex;align-items:center;gap:6px;font-size:12.5px;"><input type="checkbox" id="tplActiva" checked> Activa</label>
+          <button type="button" class="btn btn-primary" onclick="guardarPlantillaConfig()">Guardar Plantilla</button>
+        </div>
+      </div>
+      <div id="tplPanelPreview" style="display:none;">
+        <div style="padding:10px 12px;border:1px solid var(--border-subtle);border-radius:8px;background:#f8fafc;margin-bottom:10px;font-size:12.5px;"><strong>Asunto:</strong> <span id="tplPreviewAsunto"></span></div>
+        <div id="tplPreviewCuerpo" style="padding:16px;border:1px solid var(--border-subtle);border-radius:8px;background:#fff;max-height:420px;overflow:auto;"></div>
+      </div>
+      <div class="section-divider">Probar Envío</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <input type="email" id="tplCorreoPrueba" placeholder="correo@ejemplo.com" style="flex:1;min-width:220px;padding:8px 10px;border:1px solid var(--border-subtle);border-radius:8px;">
+        <button type="button" class="btn btn-dark" onclick="probarPlantillaConfig()">Enviar Prueba</button>
+      </div>
+    </div>
+  </div>
 
-  <script type="module">
-    import { initAppShell } from './js/app-shell.js';
-    import { initModalsController } from './js/modals-controller.js';
+  <div class="modal-backdrop" id="modalUsuarioBackdrop" data-module="usuarios" style="z-index:99;display:none;">
+    <div class="modal" style="max-width:480px;">
+      <div class="modal-header">
+        <div><h3 id="tituloModalUsuario" style="font-size:16px;font-weight:800;">Usuario</h3></div>
+        <button type="button" class="btn btn-outline" onclick="window.UsuariosMod.cerrarModal()">Cerrar</button>
+      </div>
+      <div class="form-grid">
+        <div class="field" style="grid-column:1 / -1;"><label for="usrEmail">Correo electrónico</label><input type="email" id="usrEmail" placeholder="usuario@vipcaribbean.com"></div>
+        <div class="field" style="grid-column:1 / -1;"><label for="usrNombre">Nombre completo</label><input type="text" id="usrNombre" placeholder="Nombre del usuario"></div>
+        <div class="field">
+          <label for="usrRol">Rol</label>
+          <select id="usrRol">
+            <option value="Admin">Admin</option>
+            <option value="Coordinador">Coordinador</option>
+            <option value="Depuracion">Depuracion</option>
+            <option value="STCW">STCW</option>
+            <option value="Lectura">Lectura</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="usrActivo">Estado</label>
+          <select id="usrActivo">
+            <option value="true">Activo</option>
+            <option value="false">Inactivo</option>
+          </select>
+        </div>
+        <div class="field" style="grid-column:1 / -1;"><label for="usrPassword">Contraseña (obligatoria al crear, vacía para mantener la actual)</label><input type="password" id="usrPassword" placeholder="Mínimo 6 caracteres"></div>
+      </div>
+      <div style="margin-top:16px;display:flex;justify-content:flex-end;gap:8px;">
+        <button type="button" class="btn btn-outline" onclick="window.UsuariosMod.cerrarModal()">Cancelar</button>
+        <button type="button" class="btn btn-primary" onclick="window.UsuariosMod.guardar()">Guardar Usuario</button>
+      </div>
+    </div>
+  </div>
 
-    const tbodyCosta = document.getElementById('tbodyCostaCandidatos');
-
-    function renderCostaTabla(candidatos = []) {
-      if (!tbodyCosta) return;
-      tbodyCosta.innerHTML = '';
-      for (const c of candidatos) {
-        const tr = document.createElement('tr');
-        for (const val of [c.id || '', c.nombre || '', c.posicion || '', c.barco || '', c.fechaEmbDisplay || '', c.compliance || '0%', c.estatus || '']) {
-          const td = document.createElement('td');
-          td.textContent = val;
-          tr.appendChild(td);
-        }
-        const tdAcc = document.createElement('td');
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'btn btn-outline';
-        btn.textContent = 'Abrir';
-        btn.onclick = () => window.abrirModalCandidato?.(c);
-        tdAcc.appendChild(btn);
-        tr.appendChild(tdAcc);
-        tbodyCosta.appendChild(tr);
-      }
-    }
-
-    let listaCosta = [];
-    window.CostaMod = {
-      setCompania() { renderCostaTabla(listaCosta); },
-      setCandidatos(items) { listaCosta = items || []; renderCostaTabla(listaCosta); },
-      reordenar() {
-        listaCosta = [...listaCosta].sort((a, b) => (a.nombre || '').localeCompare(b.nombre || ''));
-        renderCostaTabla(listaCosta);
-      }
-    };
-    window.alternarModoVistaCosta = () => renderCostaTabla(listaCosta);
-
-    initModalsController();
-    initAppShell();
-  </script>
+  <script type="module" src="./js/app.js"></script>
 </body>
 </html>
