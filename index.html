@@ -16,23 +16,9 @@
   </style>
 </head>
 <body>
-  <section id="login-view">
-    <h1>Acceso</h1>
-    <form id="login-form">
-      <input id="email" type="email" placeholder="Correo" required />
-      <input id="password" type="password" placeholder="Contraseña" required />
-      <button type="submit">Entrar</button>
-    </form>
-    <p id="login-status" class="msg"></p>
-  </section>
-
-  <main id="app-view" hidden>
+  <main id="app-view">
     <header>
-      <div>
-        <strong>VIP Caribbean Tracking</strong>
-        <div id="user-label"></div>
-      </div>
-      <button id="logout-btn" type="button">Cerrar sesión</button>
+      <strong>VIP Caribbean Tracking</strong>
     </header>
 
     <form id="candidate-form">
@@ -79,11 +65,7 @@
 
   <script type="module">
     import {
-      auth,
       db,
-      signInWithEmailAndPassword,
-      signOut,
-      onAuthStateChanged,
       collection,
       addDoc,
       updateDoc,
@@ -96,16 +78,11 @@
     } from './firebase-client.js';
 
     const ESTADOS = ['En proceso', 'STCW', 'Médico', 'Visa', 'Embarcado'];
-    const loginView = document.getElementById('login-view');
-    const appView = document.getElementById('app-view');
-    const userLabel = document.getElementById('user-label');
-    const loginStatus = document.getElementById('login-status');
     const appStatus = document.getElementById('app-status');
     const tbody = document.getElementById('candidates-body');
     const buscarInput = document.getElementById('buscar');
     const filtroEstado = document.getElementById('filtro-estado');
 
-    let unsubscribe = null;
     let candidatos = [];
 
     function renderTabla() {
@@ -176,19 +153,6 @@
       }
     }
 
-    document.getElementById('login-form').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      loginStatus.textContent = 'Entrando...';
-      try {
-        await signInWithEmailAndPassword(auth, e.target.email.value, e.target.password.value);
-        loginStatus.textContent = '';
-      } catch (err) {
-        loginStatus.textContent = err.message;
-      }
-    });
-
-    document.getElementById('logout-btn').addEventListener('click', () => signOut(auth));
-
     document.getElementById('candidate-form').addEventListener('submit', async (e) => {
       e.preventDefault();
       appStatus.textContent = '';
@@ -199,7 +163,6 @@
           linea: form.linea.value.trim(),
           puesto: form.puesto.value.trim(),
           estado: form.estado.value,
-          creadoPor: auth.currentUser?.email || '',
           actualizadoEn: serverTimestamp()
         });
         form.reset();
@@ -211,34 +174,17 @@
     buscarInput.addEventListener('input', renderTabla);
     filtroEstado.addEventListener('change', renderTabla);
 
-    onAuthStateChanged(auth, (user) => {
-      if (unsubscribe) {
-        unsubscribe();
-        unsubscribe = null;
+    const q = query(collection(db, 'candidatos'), orderBy('actualizadoEn', 'desc'));
+    onSnapshot(
+      q,
+      (snap) => {
+        candidatos = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+        renderTabla();
+      },
+      (err) => {
+        appStatus.textContent = err.message;
       }
-      if (user) {
-        loginView.hidden = true;
-        appView.hidden = false;
-        userLabel.textContent = `Conectado como ${user.email}`;
-
-        const q = query(collection(db, 'candidatos'), orderBy('actualizadoEn', 'desc'));
-        unsubscribe = onSnapshot(
-          q,
-          (snap) => {
-            candidatos = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
-            renderTabla();
-          },
-          (err) => {
-            appStatus.textContent = err.message;
-          }
-        );
-      } else {
-        candidatos = [];
-        tbody.innerHTML = '';
-        appView.hidden = true;
-        loginView.hidden = false;
-      }
-    });
+    );
   </script>
 </body>
 </html>
