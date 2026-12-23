@@ -5,185 +5,400 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>VIP Caribbean Tracking</title>
   <style>
-    body { font-family: system-ui, -apple-system, sans-serif; max-width: 980px; margin: 24px auto; padding: 0 16px; color: #111; }
-    header { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 20px; }
-    form, .toolbar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
-    input, select, button { padding: 8px 10px; font-size: 14px; }
-    table { width: 100%; border-collapse: collapse; }
-    th, td { border: 1px solid #ddd; padding: 8px; text-align: left; font-size: 14px; }
+    body { font-family: system-ui, -apple-system, sans-serif; max-width: 1120px; margin: 24px auto; padding: 0 16px; color: #111; }
+    header { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 16px; }
+    nav { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+    nav button.active { background: #0b192c; color: #fff; }
+    section[hidden] { display: none; }
+    form, .toolbar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+    input, select, button, textarea { padding: 8px 10px; font-size: 14px; }
+    table { width: 100%; border-collapse: collapse; margin-top: 8px; }
+    th, td { border: 1px solid #ddd; padding: 8px; text-align: left; font-size: 13px; }
     th { background: #f5f5f5; }
     .msg { color: #b91c1c; min-height: 20px; }
+    pre { background: #f5f5f5; padding: 12px; white-space: pre-wrap; border: 1px solid #ddd; }
   </style>
 </head>
 <body>
-  <main id="app-view">
-    <header>
-      <strong>VIP Caribbean Tracking</strong>
-    </header>
+  <header>
+    <strong>VIP Caribbean Tracking</strong>
+    <span id="contador-candidatos"></span>
+  </header>
 
+  <nav>
+    <button type="button" data-tab="candidatos" class="active">Candidatos</button>
+    <button type="button" data-tab="pre">Pre Entrevista</button>
+    <button type="button" data-tab="stcw">STCW</button>
+    <button type="button" data-tab="plantillas">Plantillas</button>
+    <button type="button" data-tab="logs">Logs</button>
+  </nav>
+
+  <p id="app-status" class="msg"></p>
+
+  <section id="tab-candidatos">
     <form id="candidate-form">
-      <input id="nombre" type="text" placeholder="Nombre completo" required />
-      <input id="linea" type="text" placeholder="Línea / Barco" required />
-      <input id="puesto" type="text" placeholder="Puesto" required />
-      <select id="estado">
-        <option value="En proceso">En proceso</option>
-        <option value="STCW">STCW</option>
-        <option value="Médico">Médico</option>
-        <option value="Visa">Visa</option>
-        <option value="Embarcado">Embarcado</option>
-      </select>
+      <input id="cand-id" type="text" placeholder="ID" />
+      <input id="cand-nombre" type="text" placeholder="Nombre completo" required />
+      <input id="cand-posicion" type="text" placeholder="Posición" required />
+      <input id="cand-email" type="email" placeholder="Correo" />
+      <input id="cand-barco" type="text" placeholder="Barco" />
+      <input id="cand-puerto" type="text" placeholder="Puerto" />
+      <input id="cand-fecha-emb" type="date" />
+      <select id="cand-estatus"></select>
       <button type="submit">Guardar candidato</button>
     </form>
 
     <div class="toolbar">
-      <input id="buscar" type="search" placeholder="Buscar por nombre o puesto..." />
-      <select id="filtro-estado">
-        <option value="">Todos los estados</option>
-        <option value="En proceso">En proceso</option>
-        <option value="STCW">STCW</option>
-        <option value="Médico">Médico</option>
-        <option value="Visa">Visa</option>
-        <option value="Embarcado">Embarcado</option>
-      </select>
+      <input id="buscar-cand" type="search" placeholder="Buscar candidato, barco o posición..." />
+      <select id="filtro-estatus"><option value="">Todos los estatus</option></select>
     </div>
-
-    <p id="app-status" class="msg"></p>
 
     <table>
       <thead>
         <tr>
+          <th>ID</th>
           <th>Candidato</th>
-          <th>Línea / Barco</th>
-          <th>Puesto</th>
-          <th>Estado</th>
+          <th>Posición</th>
+          <th>Barco</th>
+          <th>Embarque</th>
+          <th>Compliance</th>
+          <th>Estatus</th>
           <th>Acciones</th>
         </tr>
       </thead>
       <tbody id="candidates-body"></tbody>
     </table>
-  </main>
+  </section>
+
+  <section id="tab-pre" hidden>
+    <form id="pre-form">
+      <input id="pre-archivo" type="text" placeholder="N° Archivo (opcional)" />
+      <input id="pre-nombre" type="text" placeholder="Nombre" required />
+      <input id="pre-apellidos" type="text" placeholder="Apellidos" required />
+      <input id="pre-fecha" type="date" />
+      <input id="pre-email" type="email" placeholder="Correo" />
+      <input id="pre-pos-ap" type="text" placeholder="Posición aplicada" />
+      <input id="pre-pos-as" type="text" placeholder="Posición asignada" />
+      <button type="submit">Guardar pre entrevista</button>
+      <button id="btn-codigos-pre" type="button">Generar códigos faltantes</button>
+    </form>
+    <table>
+      <thead>
+        <tr>
+          <th>Archivo</th>
+          <th>Nombre</th>
+          <th>Fecha</th>
+          <th>Pos. Asignada</th>
+          <th>Acciones</th>
+        </tr>
+      </thead>
+      <tbody id="pre-body"></tbody>
+    </table>
+  </section>
+
+  <section id="tab-stcw" hidden>
+    <form id="stcw-form">
+      <input id="stcw-matricula" type="text" placeholder="Matrícula" required />
+      <input id="stcw-nombre" type="text" placeholder="Nombre completo" required />
+      <input id="stcw-total" type="number" step="0.01" placeholder="Total USD" required />
+      <input id="stcw-pagado" type="number" step="0.01" placeholder="Monto pagado" required />
+      <button type="submit">Guardar STCW</button>
+    </form>
+    <table>
+      <thead>
+        <tr>
+          <th>Matrícula</th>
+          <th>Nombre</th>
+          <th>Total</th>
+          <th>Pagado</th>
+          <th>Pendiente</th>
+          <th>Estado</th>
+        </tr>
+      </thead>
+      <tbody id="stcw-body"></tbody>
+    </table>
+  </section>
+
+  <section id="tab-plantillas" hidden>
+    <form id="tpl-form">
+      <input id="tpl-id" type="text" placeholder="ID" required />
+      <input id="tpl-nombre" type="text" placeholder="Nombre" required />
+      <input id="tpl-asunto" type="text" placeholder="Asunto" required />
+      <textarea id="tpl-cuerpo" rows="3" placeholder="Cuerpo con {{nombre}}, {{barco}}..."></textarea>
+      <button type="submit">Guardar plantilla</button>
+    </form>
+    <div class="toolbar">
+      <select id="tpl-select"></select>
+      <button id="btn-preview-tpl" type="button">Previsualizar con 1er candidato</button>
+    </div>
+    <pre id="tpl-preview"></pre>
+  </section>
+
+  <section id="tab-logs" hidden>
+    <button id="btn-recargar-logs" type="button">Actualizar logs</button>
+    <table>
+      <thead>
+        <tr>
+          <th>Fecha</th>
+          <th>ID</th>
+          <th>Candidato</th>
+          <th>Campo</th>
+          <th>Anterior</th>
+          <th>Nuevo</th>
+        </tr>
+      </thead>
+      <tbody id="logs-body"></tbody>
+    </table>
+  </section>
 
   <script type="module">
+    import { PARAMETROS_DEFAULT } from './js/config-schema.js';
+    import { generarCodigoPre } from './js/utils-compliance.js';
     import {
-      db,
-      collection,
-      addDoc,
-      updateDoc,
-      deleteDoc,
-      doc,
-      query,
-      orderBy,
-      onSnapshot,
-      serverTimestamp
-    } from './firebase-client.js';
+      suscribirCandidatos,
+      crearCandidato,
+      guardarCandidato,
+      eliminarCandidato,
+      guardarRegistroStcw,
+      listarStcw,
+      guardarPreEntrevista,
+      archivarPreEntrevista,
+      generarNumerosArchivoFaltantesPre,
+      listarPlantillas,
+      guardarPlantilla,
+      previsualizarPlantilla,
+      listarLogs,
+      leerParametros
+    } from './js/firestore-models.js';
 
-    const ESTADOS = ['En proceso', 'STCW', 'Médico', 'Visa', 'Embarcado'];
-    const appStatus = document.getElementById('app-status');
-    const tbody = document.getElementById('candidates-body');
-    const buscarInput = document.getElementById('buscar');
-    const filtroEstado = document.getElementById('filtro-estado');
+    const statusEl = document.getElementById('app-status');
+    const contadorEl = document.getElementById('contador-candidatos');
 
+    let estados = [...PARAMETROS_DEFAULT.estados];
     let candidatos = [];
+    let plantillas = [];
 
-    function renderTabla() {
-      const texto = buscarInput.value.trim().toLowerCase();
-      const estadoSel = filtroEstado.value;
+    const estatusSelect = document.getElementById('cand-estatus');
+    const filtroEstatus = document.getElementById('filtro-estatus');
+    const buscarCand = document.getElementById('buscar-cand');
+    const candBody = document.getElementById('candidates-body');
 
-      const filtrados = candidatos.filter((c) => {
-        const coincideTexto =
-          !texto ||
+    function poblarEstatus() {
+      estatusSelect.innerHTML = estados.map((e) => `<option value="${e}">${e}</option>`).join('');
+      filtroEstatus.innerHTML = '<option value="">Todos los estatus</option>' +
+        estados.map((e) => `<option value="${e}">${e}</option>`).join('');
+    }
+
+    function renderCandidatos() {
+      const texto = buscarCand.value.trim().toLowerCase();
+      const estSel = filtroEstatus.value;
+      const lista = candidatos.filter((c) => {
+        const matchTexto = !texto ||
           (c.nombre || '').toLowerCase().includes(texto) ||
-          (c.puesto || '').toLowerCase().includes(texto) ||
-          (c.linea || '').toLowerCase().includes(texto);
-        const coincideEstado = !estadoSel || c.estado === estadoSel;
-        return coincideTexto && coincideEstado;
+          (c.posicion || '').toLowerCase().includes(texto) ||
+          (c.barco || '').toLowerCase().includes(texto) ||
+          (c.id || '').toLowerCase().includes(texto);
+        return matchTexto && (!estSel || c.estatus === estSel);
       });
 
-      tbody.innerHTML = '';
-      for (const c of filtrados) {
+      contadorEl.textContent = `${candidatos.length} candidatos`;
+      candBody.innerHTML = '';
+
+      for (const c of lista) {
         const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>${c.id || ''}</td>
+          <td>${c.nombre || ''}</td>
+          <td>${c.posicion || ''}</td>
+          <td>${c.barco || ''}</td>
+          <td>${c.fechaEmbDisplay || ''}</td>
+          <td>${c.compliance || '0%'}</td>
+          <td></td>
+          <td></td>
+        `;
 
-        const tdNombre = document.createElement('td');
-        tdNombre.textContent = c.nombre || '';
-
-        const tdLinea = document.createElement('td');
-        tdLinea.textContent = c.linea || '';
-
-        const tdPuesto = document.createElement('td');
-        tdPuesto.textContent = c.puesto || '';
-
-        const tdEstado = document.createElement('td');
-        const select = document.createElement('select');
-        for (const est of ESTADOS) {
+        const sel = document.createElement('select');
+        for (const est of estados) {
           const opt = document.createElement('option');
           opt.value = est;
           opt.textContent = est;
-          if (c.estado === est) opt.selected = true;
-          select.appendChild(opt);
+          if (c.estatus === est) opt.selected = true;
+          sel.appendChild(opt);
         }
-        select.addEventListener('change', async () => {
-          appStatus.textContent = '';
+        sel.addEventListener('change', async () => {
           try {
-            await updateDoc(doc(db, 'candidatos', c.id), {
-              estado: select.value,
-              actualizadoEn: serverTimestamp()
-            });
+            await guardarCandidato(c.idDoc, { ...c, estatus: sel.value }, c.estatus);
           } catch (err) {
-            appStatus.textContent = err.message;
+            statusEl.textContent = err.message;
           }
         });
-        tdEstado.appendChild(select);
+        tr.children[6].appendChild(sel);
 
-        const tdAcciones = document.createElement('td');
-        const delBtn = document.createElement('button');
-        delBtn.type = 'button';
-        delBtn.textContent = 'Eliminar';
-        delBtn.addEventListener('click', async () => {
-          appStatus.textContent = '';
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.textContent = 'Eliminar';
+        btn.addEventListener('click', async () => {
           try {
-            await deleteDoc(doc(db, 'candidatos', c.id));
+            await eliminarCandidato(c.idDoc, c.nombre);
           } catch (err) {
-            appStatus.textContent = err.message;
+            statusEl.textContent = err.message;
           }
         });
-        tdAcciones.appendChild(delBtn);
+        tr.children[7].appendChild(btn);
 
-        tr.append(tdNombre, tdLinea, tdPuesto, tdEstado, tdAcciones);
-        tbody.appendChild(tr);
+        candBody.appendChild(tr);
       }
     }
 
     document.getElementById('candidate-form').addEventListener('submit', async (e) => {
       e.preventDefault();
-      appStatus.textContent = '';
-      const form = e.target;
+      statusEl.textContent = '';
       try {
-        await addDoc(collection(db, 'candidatos'), {
-          nombre: form.nombre.value.trim(),
-          linea: form.linea.value.trim(),
-          puesto: form.puesto.value.trim(),
-          estado: form.estado.value,
-          actualizadoEn: serverTimestamp()
+        await crearCandidato({
+          id: document.getElementById('cand-id').value,
+          nombre: document.getElementById('cand-nombre').value,
+          posicion: document.getElementById('cand-posicion').value,
+          email: document.getElementById('cand-email').value,
+          barco: document.getElementById('cand-barco').value,
+          puerto: document.getElementById('cand-puerto').value,
+          fechaEmbIso: document.getElementById('cand-fecha-emb').value,
+          estatus: estatusSelect.value
         });
-        form.reset();
+        e.target.reset();
       } catch (err) {
-        appStatus.textContent = err.message;
+        statusEl.textContent = err.message;
       }
     });
 
-    buscarInput.addEventListener('input', renderTabla);
-    filtroEstado.addEventListener('change', renderTabla);
+    buscarCand.addEventListener('input', renderCandidatos);
+    filtroEstatus.addEventListener('change', renderCandidatos);
 
-    const q = query(collection(db, 'candidatos'), orderBy('actualizadoEn', 'desc'));
-    onSnapshot(
-      q,
-      (snap) => {
-        candidatos = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
-        renderTabla();
-      },
-      (err) => {
-        appStatus.textContent = err.message;
+    async function cargarStcw() {
+      const rows = await listarStcw();
+      const body = document.getElementById('stcw-body');
+      body.innerHTML = rows.map((r) => `
+        <tr>
+          <td>${r.matricula}</td>
+          <td>${r.nombre}</td>
+          <td>${r.totalUsd}</td>
+          <td>${r.montoPagado}</td>
+          <td>${r.montoPendiente}</td>
+          <td>${r.estadoPago}</td>
+        </tr>
+      `).join('');
+    }
+
+    document.getElementById('stcw-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      try {
+        await guardarRegistroStcw({
+          matricula: document.getElementById('stcw-matricula').value,
+          nombre: document.getElementById('stcw-nombre').value,
+          totalUsd: document.getElementById('stcw-total').value,
+          montoPagado: document.getElementById('stcw-pagado').value
+        });
+        e.target.reset();
+        await cargarStcw();
+      } catch (err) {
+        statusEl.textContent = err.message;
       }
+    });
+
+    document.getElementById('pre-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const nombre = document.getElementById('pre-nombre').value;
+      const apellidos = document.getElementById('pre-apellidos').value;
+      const fechaIsoVal = document.getElementById('pre-fecha').value;
+      const numeroArchivo = document.getElementById('pre-archivo').value || generarCodigoPre(nombre, apellidos, fechaIsoVal);
+      try {
+        await guardarPreEntrevista({
+          numeroArchivo,
+          nombre,
+          apellidos,
+          fechaIso: fechaIsoVal,
+          email: document.getElementById('pre-email').value,
+          posicionAplicada: document.getElementById('pre-pos-ap').value,
+          posicionAsignada: document.getElementById('pre-pos-as').value
+        });
+        e.target.reset();
+        statusEl.textContent = `Pre entrevista guardada (${numeroArchivo}).`;
+      } catch (err) {
+        statusEl.textContent = err.message;
+      }
+    });
+
+    document.getElementById('btn-codigos-pre').addEventListener('click', async () => {
+      const creados = await generarNumerosArchivoFaltantesPre();
+      statusEl.textContent = `Códigos generados: ${creados}`;
+    });
+
+    async function cargarPlantillas() {
+      plantillas = await listarPlantillas();
+      const sel = document.getElementById('tpl-select');
+      sel.innerHTML = plantillas.map((p, i) => `<option value="${i}">${p.id} - ${p.nombre}</option>`).join('');
+    }
+
+    document.getElementById('tpl-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      try {
+        await guardarPlantilla({
+          id: document.getElementById('tpl-id').value,
+          nombre: document.getElementById('tpl-nombre').value,
+          asunto: document.getElementById('tpl-asunto').value,
+          cuerpo: document.getElementById('tpl-cuerpo').value
+        });
+        e.target.reset();
+        await cargarPlantillas();
+      } catch (err) {
+        statusEl.textContent = err.message;
+      }
+    });
+
+    document.getElementById('btn-preview-tpl').addEventListener('click', () => {
+      const tpl = plantillas[Number(document.getElementById('tpl-select').value || 0)];
+      const prev = previsualizarPlantilla(tpl, candidatos[0] || {});
+      document.getElementById('tpl-preview').textContent = `Para: ${prev.email}\nAsunto: ${prev.asunto}\n\n${prev.cuerpo}`;
+    });
+
+    async function cargarLogs() {
+      const rows = await listarLogs(50);
+      document.getElementById('logs-body').innerHTML = rows.map((r) => `
+        <tr>
+          <td>${r.fecha}</td>
+          <td>${r.id}</td>
+          <td>${r.candidato}</td>
+          <td>${r.campo}</td>
+          <td>${r.anterior}</td>
+          <td>${r.nuevo}</td>
+        </tr>
+      `).join('');
+    }
+
+    document.getElementById('btn-recargar-logs').addEventListener('click', cargarLogs);
+
+    document.querySelectorAll('nav button[data-tab]').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const tab = btn.dataset.tab;
+        document.querySelectorAll('nav button').forEach((b) => b.classList.toggle('active', b === btn));
+        document.querySelectorAll('section[id^="tab-"]').forEach((s) => { s.hidden = s.id !== `tab-${tab}`; });
+        if (tab === 'stcw') await cargarStcw();
+        if (tab === 'plantillas') await cargarPlantillas();
+        if (tab === 'logs') await cargarLogs();
+      });
+    });
+
+    leerParametros().then((params) => {
+      if (Array.isArray(params.estados) && params.estados.length) {
+        estados = params.estados;
+        poblarEstatus();
+        renderCandidatos();
+      }
+    }).catch(() => {});
+
+    poblarEstatus();
+    suscribirCandidatos(
+      (items) => { candidatos = items; renderCandidatos(); },
+      (err) => { statusEl.textContent = err.message; }
     );
   </script>
 </body>
