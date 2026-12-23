@@ -1,512 +1,464 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="es">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>VIP Caribbean Tracking</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VIP Caribbean Musumeci Alfio S.R.L. | Crew &amp; Operations Management</title>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
-    body { font-family: system-ui, -apple-system, sans-serif; max-width: 1120px; margin: 24px auto; padding: 0 16px; color: #111; }
-    header { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 16px; }
-    nav { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
-    nav button.active { background: #0b192c; color: #fff; }
-    section[hidden] { display: none; }
-    form, .toolbar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
-    input, select, button, textarea { padding: 8px 10px; font-size: 14px; }
-    table { width: 100%; border-collapse: collapse; margin-top: 8px; }
-    th, td { border: 1px solid #ddd; padding: 8px; text-align: left; font-size: 13px; }
-    th { background: #f5f5f5; }
-    .msg { color: #b91c1c; min-height: 20px; }
-    pre { background: #f5f5f5; padding: 12px; white-space: pre-wrap; border: 1px solid #ddd; }
+    :root {
+      --navy: #0b192c;
+      --muted: #64748b;
+      --border-subtle: rgba(15, 23, 42, .12);
+    }
+    body {
+      margin: 0;
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      background: #f8fafc;
+      color: #0f172a;
+    }
+    .view-section { display: none; }
+    .view-section.active { display: block; }
+    .panel { background: #fff; border: 1px solid var(--border-subtle); border-radius: 12px; padding: 18px; }
+    .top-header { background: var(--navy); color: #fff; padding: 14px 20px; }
+    .top-header-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; }
+    .brand-title { font-weight: 800; font-size: 16px; }
+    .brand-sub { font-size: 12px; opacity: .8; }
+    .header-account { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .header-btn, .nav-item, .btn {
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-family: inherit;
+      font-size: 13px;
+      cursor: pointer;
+      background: #fff;
+      color: #0f172a;
+    }
+    .nav-item.active, .btn-dark { background: var(--navy); color: #fff; }
+    .btn-primary { background: #1d4ed8; color: #fff; border-color: #1d4ed8; }
+    .btn-success { background: #15803d; color: #fff; border-color: #15803d; }
+    .btn-teal { background: #0f766e; color: #fff; border-color: #0f766e; }
+    .btn-danger { background: #b91c1c; color: #fff; border-color: #b91c1c; }
+    .top-nav { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+    .main { max-width: 1280px; margin: 20px auto; padding: 0 16px; }
+    .page-header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 14px; }
+    .category-toolbar, .pre-toolbar, .filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+    .panel-summary-strip, .quick-grid, .report-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; margin-bottom: 14px; }
+    .quick-box, .report-card { border: 1px solid var(--border-subtle); border-radius: 10px; padding: 14px; background: #fff; margin-bottom: 12px; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { border: 1px solid var(--border-subtle); padding: 8px; text-align: left; font-size: 13px; }
+    th { background: #f1f5f9; }
+    .log-register-grid, .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; }
+    .field { display: flex; flex-direction: column; gap: 4px; }
+    .field input, .field select, .field textarea { padding: 8px 10px; border: 1px solid var(--border-subtle); border-radius: 8px; font-family: inherit; }
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(15, 23, 42, .55); align-items: center; justify-content: center; padding: 16px; }
+    .modal { background: #fff; border-radius: 12px; padding: 18px; width: 100%; max-width: 780px; max-height: 90vh; overflow: auto; }
+    .modal-header, .notif-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .section-divider { font-weight: 800; font-size: 12px; text-transform: uppercase; color: var(--muted); margin: 14px 0 8px; }
+    .notif-drawer { position: fixed; right: 16px; bottom: 16px; width: 340px; max-width: calc(100vw - 32px); background: #fff; border: 1px solid var(--border-subtle); border-radius: 12px; padding: 14px; }
+    .notif-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+    .notif-tab.is-active { background: var(--navy); color: #fff; }
+    .toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: var(--navy); color: #fff; padding: 10px 16px; border-radius: 8px; font-size: 13px; }
+    .login-card { max-width: 400px; margin: 48px auto; background: #fff; border: 1px solid var(--border-subtle); border-radius: 12px; padding: 24px; }
+    .login-card input { width: 100%; box-sizing: border-box; padding: 10px; margin-bottom: 10px; border: 1px solid var(--border-subtle); border-radius: 8px; }
+    .pass-wrap { position: relative; display: flex; align-items: center; }
+    .pass-toggle-btn { position: absolute; right: 8px; top: 4px; background: transparent; border: none; cursor: pointer; }
+    .login-links { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; font-size: 12px; }
+    .link-btn { background: none; border: none; color: #1d4ed8; cursor: pointer; padding: 0; }
   </style>
 </head>
 <body>
-  <header>
-    <strong>VIP Caribbean Tracking</strong>
-    <span id="contador-candidatos"></span>
-  </header>
-
-  <nav>
-    <button type="button" data-tab="candidatos" class="active">Candidatos</button>
-    <button type="button" data-tab="pre">Pre Entrevista</button>
-    <button type="button" data-tab="stcw">STCW</button>
-    <button type="button" data-tab="plantillas">Plantillas</button>
-    <button type="button" data-tab="logs">Logs</button>
-  </nav>
-
-  <p id="app-status" class="msg"></p>
-
-  <section id="tab-candidatos">
-    <form id="candidate-form">
-      <input id="cand-id" type="text" placeholder="ID" />
-      <input id="cand-nombre" type="text" placeholder="Nombre completo" required />
-      <input id="cand-posicion" type="text" placeholder="Posición" required />
-      <input id="cand-email" type="email" placeholder="Correo" />
-      <input id="cand-barco" type="text" placeholder="Barco" />
-      <input id="cand-puerto" type="text" placeholder="Puerto" />
-      <input id="cand-fecha-emb" type="date" />
-      <select id="cand-estatus"></select>
-      <button type="submit">Guardar candidato</button>
-    </form>
-
-    <div class="toolbar">
-      <input id="buscar-cand" type="search" placeholder="Buscar candidato, barco o posición..." />
-      <select id="filtro-estatus"><option value="">Todos los estatus</option></select>
+  <div id="loginScreen" style="display:none;">
+    <div class="login-card">
+      <h1>VIP Caribbean Musumeci Alfio S.R.L.</h1>
+      <p id="loginSubtitle">Gestión de Tripulación y Operaciones • TRACKING SYSTEM v1.9</p>
+      <input type="email" id="emailInput" placeholder="Correo electrónico" autocomplete="username">
+      <div class="pass-wrap">
+        <input type="password" id="passInput" placeholder="Contraseña" autocomplete="current-password" onkeypress="if(event.key==='Enter') iniciarSesion()">
+        <button type="button" class="pass-toggle-btn" id="btnTogglePass" onclick="alternarVisibilidadClave()">👁</button>
+      </div>
+      <div class="login-links">
+        <label style="display:flex;align-items:center;gap:6px;color:var(--muted);cursor:pointer;">
+          <input type="checkbox" id="recordarCorreoCheck" checked style="width:auto;margin:0;">
+          <span id="lblRecordarCorreo">Recordar correo</span>
+        </label>
+        <button type="button" class="link-btn" id="btnOlvideClave" onclick="olvideMiClave()">¿Olvidé mi contraseña?</button>
+      </div>
+      <button type="button" class="btn btn-dark" style="width:100%;" id="btnEntrar" onclick="iniciarSesion()">Entrar a la Plataforma</button>
+      <div style="margin-top:12px;">
+        <button type="button" class="link-btn" id="btnIdiomaLogin" onclick="alternarIdioma()">English</button>
+      </div>
+      <div id="loginMsg" style="color:#166534;font-size:11.5px;margin-top:10px;display:none;"></div>
+      <div id="loginError" style="color:#dc2626;font-size:11.5px;margin-top:10px;display:none;"></div>
     </div>
+  </div>
 
-    <table>
-      <thead>
-        <tr>
-          <th>ID</th>
-          <th>Candidato</th>
-          <th>Posición</th>
-          <th>Barco</th>
-          <th>Embarque</th>
-          <th>Compliance</th>
-          <th>Estatus</th>
-          <th>Acciones</th>
-        </tr>
-      </thead>
-      <tbody id="candidates-body"></tbody>
-    </table>
-  </section>
+  <div id="appScreen">
+    <header class="top-header">
+      <div class="top-header-top">
+        <div class="brand-block">
+          <div class="brand-title">VIP Caribbean Musumeci Alfio S.R.L.</div>
+          <div class="brand-sub" id="brandSub">Gestión de Tripulación y Operaciones • TRACKING SYSTEM v1.9</div>
+        </div>
+        <div class="header-account">
+          <span class="user-pill" id="usuarioActualLabel">Modo abierto</span>
+          <span class="live-pill" id="liveSyncBadge">En vivo</span>
+          <button type="button" class="header-btn" id="btnIdiomaApp" onclick="alternarIdioma()">English</button>
+          <button type="button" class="header-btn" id="btnCambiarClave" onclick="olvideMiClave()">Clave</button>
+          <button type="button" class="header-btn" id="btnEmailState" onclick="toggleCorreos()">Correos: Activos</button>
+          <button type="button" class="header-btn" id="btnSync" onclick="cargarDatos(true)">Sincronizar</button>
+          <button type="button" class="header-btn" id="btnLogout" onclick="cerrarSesion()">Salir</button>
+        </div>
+      </div>
+      <div class="top-nav-wrap">
+        <nav class="top-nav" aria-label="Navegación principal">
+          <button type="button" class="nav-item active" id="nav-comp-General" onclick="seleccionarCompania('General', this)">Panel de Operaciones</button>
+          <button type="button" class="nav-item" id="nav-comp-Costa Crociere" onclick="seleccionarCompania('Costa Crociere', this)">Costa Crociere</button>
+          <button type="button" class="nav-item" id="nav-stcw" onclick="cambiarVista('stcw', this)">Módulo STCW <span class="nav-badge" id="badgeStcw">0</span></button>
+          <button type="button" class="nav-item" id="nav-preentrevista" onclick="cambiarVista('preentrevista', this)">Registro Pre entrevista <span class="nav-badge" id="badgePre">0</span></button>
+          <button type="button" class="nav-item" id="nav-targets" onclick="cambiarVista('targets', this)">Metas</button>
+          <button type="button" class="nav-item" id="nav-logs" onclick="cambiarVista('logs', this)">Bitácora</button>
+          <button type="button" class="nav-item" id="nav-usuarios" onclick="cambiarVista('usuarios', this)">Usuarios</button>
+        </nav>
+      </div>
+    </header>
 
-  <section id="tab-pre" hidden>
-    <form id="pre-form">
-      <input id="pre-archivo" type="text" placeholder="N° Archivo (opcional)" />
-      <input id="pre-nombre" type="text" placeholder="Nombre" required />
-      <input id="pre-apellidos" type="text" placeholder="Apellidos" required />
-      <input id="pre-fecha" type="date" />
-      <input id="pre-email" type="email" placeholder="Correo" />
-      <input id="pre-pos-ap" type="text" placeholder="Posición aplicada" />
-      <input id="pre-pos-as" type="text" placeholder="Posición asignada" />
-      <button type="submit">Guardar pre entrevista</button>
-      <button id="btn-codigos-pre" type="button">Generar códigos faltantes</button>
-    </form>
-    <table>
-      <thead>
-        <tr>
-          <th>Archivo</th>
-          <th>Nombre</th>
-          <th>Fecha</th>
-          <th>Pos. Asignada</th>
-          <th>Acciones</th>
-        </tr>
-      </thead>
-      <tbody id="pre-body"></tbody>
-    </table>
-  </section>
+    <main class="main" id="mainContainer">
+      <div class="page-header">
+        <h2 id="viewTitle">Panel de Operaciones • VIP Caribbean Musumeci Alfio S.R.L.</h2>
+        <div class="category-toolbar" id="categoryToolbar">
+          <button type="button" class="btn btn-outline" id="btnMotorPanel" data-cat="neutro" onclick="ejecutarAccion('motor')">Alertas</button>
+          <button type="button" class="btn btn-dark" id="btnReportePanel" data-cat="neutro" onclick="ejecutarAccion('reporte')">Reporte</button>
+          <button type="button" class="btn btn-success" id="btnNuevoCand" data-cat="candidatos" style="display:none;" onclick="abrirModalNuevo()">Nuevo Candidato</button>
+          <button type="button" class="btn btn-outline" id="btnModoCosta" data-cat="candidatos" style="display:none;" onclick="alternarModoVistaCosta()">Vista Grupos</button>
+          <button type="button" class="btn btn-outline" id="btnAgruparCand" data-cat="candidatos" style="display:none;" onclick="ejecutarAccion('agrupar')">Reordenar</button>
+          <button type="button" class="btn btn-primary" id="btnNuevoStcw" data-cat="stcw" style="display:none;" onclick="abrirModalStcwNuevo()">Nuevo STCW</button>
+          <button type="button" class="btn btn-success" id="btnPreAgregarCandidato" data-cat="preentrevista" style="display:none;" onclick="abrirModalPreNuevo()">Agregar Candidato</button>
+          <button type="button" class="btn btn-dark" id="btnPreGenerarCodigos" data-cat="preentrevista" style="display:none;" onclick="generarCodigosPreFaltantes()">Generar N.º de Archivo faltantes</button>
+          <button type="button" class="btn btn-outline" id="btnRefrescarMetas" data-cat="targets" style="display:none;" onclick="cargarDatos(true)">Actualizar Metas</button>
+          <button type="button" class="btn btn-outline" id="btnRefrescarLogs" data-cat="logs" style="display:none;" onclick="cargarDatos(true)">Actualizar Bitácora</button>
+          <button type="button" class="btn btn-primary" id="btnNuevoUsuario" data-cat="usuarios" style="display:none;" onclick="abrirModalNuevo()">Nuevo Usuario</button>
+        </div>
+      </div>
 
-  <section id="tab-stcw" hidden>
-    <form id="stcw-form">
-      <input id="stcw-matricula" type="text" placeholder="Matrícula" required />
-      <input id="stcw-nombre" type="text" placeholder="Nombre completo" required />
-      <input id="stcw-total" type="number" step="0.01" placeholder="Total USD" required />
-      <input id="stcw-pagado" type="number" step="0.01" placeholder="Monto pagado" required />
-      <button type="submit">Guardar STCW</button>
-    </form>
-    <table>
-      <thead>
-        <tr>
-          <th>Matrícula</th>
-          <th>Nombre</th>
-          <th>Total</th>
-          <th>Pagado</th>
-          <th>Pendiente</th>
-          <th>Estado</th>
-        </tr>
-      </thead>
-      <tbody id="stcw-body"></tbody>
-    </table>
-  </section>
+      <div id="view-neutro" class="view-section active panel">
+        <h3 style="font-size:15px;font-weight:800;margin-bottom:6px;">Panel de Operaciones</h3>
+        <p style="color:var(--muted);margin-bottom:14px;">Busca candidatos por nombre completo, ID, pasaporte o correo, o selecciona un módulo.</p>
+        <div class="panel-summary-strip">
+          <button type="button" class="panel-stat-chip" onclick="cambiarVista('preentrevista', document.getElementById('nav-preentrevista'))"><span class="panel-stat-label">Pre entrevista</span><span class="panel-stat-val" id="resumenPreCount">0</span></button>
+          <button type="button" class="panel-stat-chip" onclick="cambiarVista('stcw', document.getElementById('nav-stcw'))"><span class="panel-stat-label">Módulo STCW</span><span class="panel-stat-val" id="resumenStcwCount">0</span></button>
+          <button type="button" class="panel-stat-chip" id="resumenPreEmbarkChip" style="display:none;" onclick="ejecutarAccion('reporte')"><span class="panel-stat-label">Pre embark</span><span class="panel-stat-val" id="resumenPreEmbarkCount">0</span></button>
+        </div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px;">
+          <input type="text" id="busquedaRapidaPanel" placeholder="Buscar candidato por nombre completo, ID, pasaporte o email..." style="flex:1;min-width:240px;padding:10px 13px;border:1px solid rgba(15,23,42,.16);border-radius:8px;font-family:inherit;background:#fff;" onkeypress="if(event.key==='Enter') irABusquedaCandidatos()">
+          <button type="button" class="btn btn-primary" onclick="irABusquedaCandidatos()">Buscar Candidatos</button>
+        </div>
+        <div class="quick-grid">
+          <div class="quick-box"><h3>Costa Crociere</h3><p>Expedientes, fechas de viaje y estados de Costa Crociere.</p><button type="button" class="btn btn-dark" onclick="seleccionarCompania('Costa Crociere', document.getElementById('nav-comp-Costa Crociere'))">Abrir Costa Crociere</button></div>
+          <div class="quick-box"><h3>Módulo STCW</h3><p>Ibercoll S.A.S &amp; STCW Puerto Plata • Tarifas, pagos, cursos y recibos.</p><button type="button" class="btn btn-primary" onclick="cambiarVista('stcw', document.getElementById('nav-stcw'))">Abrir Módulo STCW</button></div>
+          <div class="quick-box"><h3>Registro Pre entrevista</h3><p>Drill-down Año/Mes/Día, códigos PRE+DDMMAA+Iniciales y sincronización.</p><button type="button" class="btn btn-teal" onclick="cambiarVista('preentrevista', document.getElementById('nav-preentrevista'))">Abrir Pre entrevista</button></div>
+        </div>
+        <div id="busquedaGlobalResultadosPanel" style="margin-top:14px;display:none;"></div>
+        <div class="report-card" id="reportePantallaBox">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+            <h4 style="font-size:14px;font-weight:800;">Candidatos a Punto de Embarcar (Próximos 21 Días)</h4>
+            <span id="reporteFechaBox" style="font-size:11.5px;color:var(--muted);"></span>
+          </div>
+          <div class="report-kpis" id="reporteKpisBox"></div>
+          <div class="table-wrap"><table><thead><tr><th>ID</th><th>Candidato</th><th>Posición</th><th>Estatus</th><th>Barco</th><th>Fecha Embarque</th><th>Días</th></tr></thead><tbody id="tbodyReportePreEmbark"></tbody></table></div>
+        </div>
+      </div>
 
-  <section id="tab-plantillas" hidden>
-    <form id="tpl-form">
-      <input id="tpl-id" type="text" placeholder="ID" required />
-      <input id="tpl-nombre" type="text" placeholder="Nombre" required />
-      <input id="tpl-asunto" type="text" placeholder="Asunto" required />
-      <textarea id="tpl-cuerpo" rows="3" placeholder="Cuerpo con {{nombre}}, {{barco}}..."></textarea>
-      <button type="submit">Guardar plantilla</button>
-    </form>
-    <div class="toolbar">
-      <select id="tpl-select"></select>
-      <button id="btn-preview-tpl" type="button">Previsualizar con 1er candidato</button>
+      <div id="view-candidatos" class="view-section panel">
+        <div id="costaHostSlot">
+          <div class="table-wrap"><table><thead><tr><th>ID</th><th>Candidato</th><th>Posición</th><th>Barco</th><th>Embarque</th><th>Compliance</th><th>Estatus</th><th>Acción</th></tr></thead><tbody id="tbodyCostaCandidatos"></tbody></table></div>
+        </div>
+      </div>
+
+      <div id="view-stcw" class="view-section panel">
+        <p id="stcwIntroText" style="color:var(--muted);margin-bottom:12px;">Costa: <strong>Cursos STCW ($1,100)</strong> • Otras compañías: <strong>Cursos STCW ($850)</strong> o <strong>Renovación ($500)</strong> • Recibo: <strong>Ibercoll S.A.S &amp; STCW Puerto Plata</strong>.</p>
+        <div class="table-wrap"><table><thead><tr><th>Matrícula</th><th>Nombre Completo</th><th>Pasaporte</th><th>Compañía</th><th>Concepto</th><th>Total $</th><th>Pagado</th><th>Pendiente</th><th>Método</th><th>Pago</th><th>Virtual / Práctica</th><th>Acción</th></tr></thead><tbody id="tbodyStcw"></tbody></table></div>
+      </div>
+
+      <div id="view-preentrevista" class="view-section panel">
+        <div class="pre-toolbar">
+          <input type="text" id="preFiltroTexto" placeholder="Buscar por archivo, nombre, apellido, pasaporte o correo..." oninput="renderVistaPreEntrevista()">
+          <button type="button" class="btn btn-outline" onclick="limpiarFiltrosPreEntrevista()">Limpiar</button>
+        </div>
+        <div id="preGruposContenedor"></div>
+      </div>
+
+      <div id="view-targets" class="view-section panel">
+        <div style="margin-bottom:10px;"><button type="button" class="btn btn-primary" onclick="abrirModalMeta()">Nueva Meta</button></div>
+        <div class="table-wrap"><table><thead><tr><th>Compañía</th><th>Departamento</th><th>Posición</th><th>Idiomas</th><th>Meta</th><th>En Proceso</th><th>Faltantes</th><th>Estatus</th></tr></thead><tbody id="tbodyTargets"></tbody></table></div>
+      </div>
+
+      <div id="view-logs" class="view-section panel">
+        <div class="log-register-box">
+          <div style="font-size:13px;font-weight:800;color:var(--navy);margin-bottom:10px;">Registrar cambio en Change_LOG</div>
+          <div class="log-register-grid">
+            <div class="field"><label for="logInputId">ID / Referencia</label><input type="text" id="logInputId"></div>
+            <div class="field"><label for="logInputCandidato">Candidato / Registro</label><input type="text" id="logInputCandidato"></div>
+            <div class="field"><label for="logInputCampo">Campo</label><input type="text" id="logInputCampo"></div>
+            <div class="field"><label for="logInputAnterior">Valor anterior</label><input type="text" id="logInputAnterior"></div>
+            <div class="field"><label for="logInputNuevo">Valor nuevo</label><input type="text" id="logInputNuevo"></div>
+            <div><button type="button" class="btn btn-primary" style="width:100%;" onclick="registrarCambioDesdeApp()">Guardar</button></div>
+          </div>
+        </div>
+        <div class="filters"><input type="text" id="filtroLogsTexto" placeholder="Filtrar Change_LOG..." oninput="renderTablaLogs()"></div>
+        <div class="table-wrap"><table><thead><tr><th>Fecha / Hora</th><th>ID</th><th>Candidato</th><th>Campo</th><th>Anterior</th><th>Nuevo</th><th>Usuario</th></tr></thead><tbody id="tbodyLogs"></tbody></table></div>
+      </div>
+
+      <div id="view-usuarios" class="view-section panel">
+        <div id="usuariosHostSlot"><p style="color:var(--muted);">Gestión de usuarios pendiente de habilitar con Firebase Auth.</p></div>
+      </div>
+    </main>
+  </div>
+
+  <div class="modal-backdrop" id="modalAlertaBackdrop" data-module="sistema" style="z-index:105;display:none;">
+    <div class="modal" style="max-width:480px;">
+      <div class="modal-header">
+        <div><h3 style="font-size:16px;font-weight:800;">Estado del Motor de Alertas</h3></div>
+        <button type="button" class="btn btn-outline" onclick="cerrarModalAlerta()">Cerrar</button>
+      </div>
+      <div id="alertaCuerpo" style="font-size:13px;line-height:1.5;"></div>
     </div>
-    <pre id="tpl-preview"></pre>
-  </section>
+  </div>
 
-  <section id="tab-logs" hidden>
-    <button id="btn-recargar-logs" type="button">Actualizar logs</button>
-    <table>
-      <thead>
-        <tr>
-          <th>Fecha</th>
-          <th>ID</th>
-          <th>Candidato</th>
-          <th>Campo</th>
-          <th>Anterior</th>
-          <th>Nuevo</th>
-        </tr>
-      </thead>
-      <tbody id="logs-body"></tbody>
-    </table>
-  </section>
+  <div class="modal-backdrop" id="modalBackdrop" data-module="costa" data-costa-exclusive="true" style="z-index:95;display:none;">
+    <div class="modal">
+      <div class="modal-header">
+        <div>
+          <h3 id="modalNombre" style="font-size:16px;font-weight:800;">Candidato</h3>
+          <span id="modalSub" style="font-size:11.5px;color:var(--muted);"></span>
+        </div>
+        <button type="button" class="btn btn-outline" onclick="cerrarModal()">Cerrar</button>
+      </div>
+      <input type="hidden" id="editFila">
+      <div class="section-divider">Datos del Candidato</div>
+      <div class="form-grid">
+        <div class="field"><label for="editId">ID Local / Compañía</label><input type="text" id="editId"></div>
+        <div class="field"><label for="editNombre">Nombre Completo</label><input type="text" id="editNombre"></div>
+        <div class="field"><label for="editPosicion">Posición</label><input type="text" id="editPosicion"></div>
+        <div class="field"><label for="editEmail">Correo Electrónico</label><input type="email" id="editEmail"></div>
+      </div>
+      <div class="section-divider">Operación y Embarque</div>
+      <div class="form-grid">
+        <div class="field"><label for="editEstatus">Estatus</label><select id="editEstatus"></select></div>
+        <div class="field"><label for="editBarco">Barco Asignado</label><select id="editBarco"></select></div>
+        <div class="field"><label for="editPuerto">Puerto / Ciudad Embarque</label><input type="text" id="editPuerto" list="listaPuertosDatalist"></div>
+        <div class="field"><label for="editFechaEmb">Fecha Embarque</label><input type="date" id="editFechaEmb"></div>
+        <div class="field"><label for="editFechaDesemb">Fecha Desembarque</label><input type="date" id="editFechaDesemb"></div>
+        <div class="field"><label for="editFechaEnt">Fecha Entrevista</label><input type="date" id="editFechaEnt"></div>
+      </div>
+      <div class="section-divider">Documentación, Visas y Exámenes Médicos</div>
+      <div class="form-grid">
+        <div class="field"><label for="editPasaporte">Pasaporte</label><input type="text" id="editPasaporte"></div>
+        <div class="field"><label for="editXpert">Xpert</label><select id="editXpert"></select></div>
+        <div class="field"><label for="editVisaC1D">Visa C1/D</label><select id="editVisaC1D"></select></div>
+        <div class="field"><label for="editVisaItaliana">Visa Italiana</label><select id="editVisaItaliana"></select></div>
+        <div class="field"><label for="editMedicalCert">Medical Cert</label><select id="editMedicalCert"></select></div>
+        <div class="field"><label for="editMmr">Vacunas MMR (2 dosis)</label><select id="editMmr"></select></div>
+        <div class="field"><label for="editVaricela">Varicela (2 Dosis)</label><select id="editVaricela"></select></div>
+        <div class="field"><label for="editCursosStcw">Cursos STCW</label><select id="editCursosStcw"></select></div>
+        <div class="field"><label for="editContrato">Contrato</label><select id="editContrato"></select></div>
+        <div class="field"><label for="editMedFit">Med Fit for Duty</label><select id="editMedFit"></select></div>
+        <div class="field"><label for="editTb">Prueba Tuberculosis</label><select id="editTb"></select></div>
+        <div class="field"><label for="editCultivos">3 Cultivos (Bar/Rest)</label><select id="editCultivos"></select></div>
+        <div class="field"><label for="editCompliance">% Compliance</label><input type="text" id="editCompliance" placeholder="Ej: 100% o vacío para auto"></div>
+      </div>
+      <datalist id="listaPuertosDatalist"></datalist>
+      <div style="margin-top:16px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;">
+        <button type="button" class="btn btn-danger" id="btnEliminarCandidato" onclick="eliminarCandidatoActual()">Eliminar Candidato</button>
+        <button type="button" class="btn btn-primary" onclick="guardarFicha()">Guardar Cambios</button>
+      </div>
+      <div id="bloqueCorreoModal">
+        <div class="section-divider">Enviar Correo con Plantilla Oficial</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <select id="selectPlantillaCorreo" style="flex:1;padding:8px;border:1px solid var(--border-subtle);border-radius:8px;">
+            <option value="1">1. Potential Candidate</option>
+            <option value="2">2. Pre Embark</option>
+            <option value="6">6. Documentos de Abordaje</option>
+            <option value="14">14. Cambio de Fecha de Embarque</option>
+          </select>
+          <button type="button" class="btn btn-outline" onclick="previsualizarCorreoModal()">Vista Previa</button>
+          <button type="button" class="btn btn-outline" id="btnAbrirConfigPlantillas" onclick="abrirModalPlantillas()">Plantillas</button>
+          <button type="button" class="btn btn-dark" onclick="enviarCorreoDesdeModal()">Enviar Correo</button>
+        </div>
+        <div id="previewCorreoBox" style="display:none;margin-top:10px;padding:12px;border:1px solid var(--border-subtle);border-radius:8px;background:#f8fafc;font-size:12px;">
+          <div style="margin-bottom:6px;"><strong>Para:</strong> <span id="previewCorreoPara"></span></div>
+          <div style="margin-bottom:6px;"><strong>Asunto:</strong> <span id="previewCorreoAsunto"></span></div>
+          <div id="previewCorreoCuerpo" style="max-height:300px;overflow:auto;"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="modalPreBackdrop" data-module="pre" style="z-index:96;display:none;">
+    <div class="modal">
+      <div class="modal-header">
+        <div><h3 style="font-size:16px;font-weight:800;">Ficha de Pre entrevista</h3></div>
+        <button type="button" class="btn btn-outline" onclick="cerrarModalPre()">Cerrar</button>
+      </div>
+      <input type="hidden" id="preFila">
+      <div class="form-grid">
+        <div class="field"><label for="preNumeroArchivo">Número de Archivo</label><input type="text" id="preNumeroArchivo" disabled></div>
+        <div class="field"><label for="preNombre">Nombre completo</label><input type="text" id="preNombre" oninput="actualizarVistaPreviaCodigoPre()"></div>
+        <div class="field"><label for="preApellidos">Apellidos</label><input type="text" id="preApellidos" oninput="actualizarVistaPreviaCodigoPre()"></div>
+        <div class="field"><label for="preSexo">Sexo</label><input type="text" id="preSexo" oninput="normalizarCampoSexoEnVivo(this)"></div>
+        <div class="field"><label for="preFechaNac">Fecha de nacimiento</label><input type="date" id="preFechaNac"></div>
+        <div class="field">
+          <label for="preFechaEntrevista">Fecha de pre entrevista</label>
+          <input type="date" id="preFechaEntrevista" onchange="onCambioFechaPreEntrevista()">
+          <small id="preFechaDiaAviso" style="display:block;margin-top:4px;font-size:11px;color:var(--muted);"></small>
+        </div>
+        <div class="field"><label for="preTelefono">Teléfono (10 dígitos)</label><input type="tel" id="preTelefono" maxlength="10" oninput="sanitizarTelefonoPre(this)"></div>
+        <div class="field"><label for="preEmail">Email</label><input type="email" id="preEmail"></div>
+        <div class="field"><label for="prePasaporte">Pasaporte</label><input type="text" id="prePasaporte"></div>
+        <div class="field" style="grid-column:1 / -1;">
+          <label for="preFiltroDepartamento">Filtrar catálogo por departamento (opcional)</label>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <select id="preFiltroDepartamento" onchange="filtrarDatalistPosicionesPorDept()" style="flex:1;min-width:220px;padding:8px;border:1px solid var(--border-subtle);border-radius:8px;"></select>
+            <button type="button" class="btn btn-outline" onclick="guardarNuevaPosicionPreDesdeModal('prePosicionAsignada')">+ Guardar posición en catálogo</button>
+          </div>
+        </div>
+        <div class="field">
+          <label for="prePosicionAsignada">Posición Ofrecida (Prioridad)</label>
+          <input type="text" id="prePosicionAsignada" list="listaPosicionesPreDatalist" oninput="syncDetallePosicionPre_('prePosicionAsignada', 'preDetallePosicionAsignada')">
+          <small id="preDetallePosicionAsignada" style="display:block;margin-top:4px;font-size:11px;color:var(--muted);"></small>
+        </div>
+        <div class="field">
+          <label for="prePosicionAplicada">Posición Aplicada</label>
+          <input type="text" id="prePosicionAplicada" list="listaPosicionesPreDatalist" oninput="syncDetallePosicionPre_('prePosicionAplicada', 'preDetallePosicionAplicada')">
+          <small id="preDetallePosicionAplicada" style="display:block;margin-top:4px;font-size:11px;color:var(--muted);"></small>
+        </div>
+      </div>
+      <datalist id="listaPosicionesPreDatalist"></datalist>
+      <div class="field" style="margin-top:12px;"><label for="preComentarios">Comentarios</label><textarea id="preComentarios"></textarea></div>
+      <div style="margin-top:12px;display:flex;gap:14px;flex-wrap:wrap;align-items:center;">
+        <label style="display:flex;align-items:center;gap:6px;font-size:12px;"><input type="checkbox" id="preCorreoPosicionEnviado"> Correo Posición Enviado</label>
+        <button type="button" class="btn btn-outline" onclick="enviarAlertaOficinaPre()">Enviar email de alerta</button>
+      </div>
+      <div style="margin-top:16px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;">
+        <button type="button" class="btn btn-danger" onclick="eliminarCandidatoPre()">Eliminar candidato</button>
+        <button type="button" class="btn btn-primary" onclick="prepararConfirmacionPre()">Guardar y Generar Código</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="modalPreConfirmBackdrop" data-module="pre" style="z-index:102;display:none;">
+    <div class="modal" style="max-width:520px;">
+      <div class="modal-header">
+        <div><h3 style="font-size:16px;font-weight:800;">Verificar Datos</h3></div>
+        <button type="button" class="btn btn-outline" onclick="cerrarConfirmacionPre()">Volver</button>
+      </div>
+      <div id="preResumenConfirmacion" style="font-size:12.5px;line-height:1.6;background:#f8fafc;border:1px solid var(--border-subtle);border-radius:10px;padding:14px;"></div>
+      <div style="margin-top:14px;display:flex;justify-content:flex-end;gap:8px;">
+        <button type="button" class="btn btn-success" onclick="confirmarYGuardarPreDefinitivo()">Confirmar y Guardar</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="notif-drawer" id="notifDrawer" data-module="sistema" style="z-index:100;display:none;">
+    <div class="notif-head">
+      <strong>Notificaciones</strong>
+      <div style="display:flex;gap:6px;">
+        <button type="button" class="btn btn-outline" onclick="notifMarcarTodasLeidas()">Marcar todas</button>
+        <button type="button" class="btn btn-outline" onclick="notifTogglePanel()">Cerrar</button>
+      </div>
+    </div>
+    <div class="notif-tabs" id="notifTabs">
+      <button type="button" class="notif-tab is-active" data-tab="todas" onclick="notifSetTab('todas', this)">Todas</button>
+      <button type="button" class="notif-tab" data-tab="no_leidas" onclick="notifSetTab('no_leidas', this)">No leídas</button>
+      <button type="button" class="notif-tab" data-tab="costa" onclick="notifSetTab('costa', this)">Costa</button>
+      <button type="button" class="notif-tab" data-tab="stcw" onclick="notifSetTab('stcw', this)">STCW</button>
+      <button type="button" class="notif-tab" data-tab="pre" onclick="notifSetTab('pre', this)">Pre</button>
+    </div>
+    <div id="notifLista"></div>
+  </div>
+
+  <div class="modal-backdrop" id="modalMetaBackdrop" data-module="metas" style="z-index:98;display:none;">
+    <div class="modal" style="max-width:560px;">
+      <div class="modal-header">
+        <div><h3 style="font-size:16px;font-weight:800;">Meta por Naviera</h3></div>
+        <button type="button" class="btn btn-outline" onclick="cerrarModalMeta()">Cerrar</button>
+      </div>
+      <input type="hidden" id="metaIndexEdit">
+      <div class="form-grid">
+        <div class="field">
+          <label for="metaCompania">Compañía / Naviera</label>
+          <select id="metaCompania">
+            <option>Costa Crociere</option>
+            <option>Disney Cruise Line</option>
+            <option>Apollo Group</option>
+            <option>Virgin Voyages</option>
+            <option>Marella Cruises</option>
+            <option>Oceania Cruises</option>
+            <option>Royal Caribbean</option>
+            <option>MSC Cruises</option>
+            <option>Otra Naviera</option>
+          </select>
+        </div>
+        <div class="field"><label for="metaDepartamento">Departamento</label><input type="text" id="metaDepartamento"></div>
+        <div class="field"><label for="metaPosicion">Posición</label><input type="text" id="metaPosicion"></div>
+        <div class="field"><label for="metaIdiomas">Idiomas</label><input type="text" id="metaIdiomas"></div>
+        <div class="field"><label for="metaCantidad">Meta</label><input type="number" id="metaCantidad" min="0" value="0"></div>
+        <div class="field"><label for="metaAvance">En Proceso</label><input type="number" id="metaAvance" min="0" value="0"></div>
+        <div class="field"><label for="metaPeriodo">Periodo</label><input type="text" id="metaPeriodo"></div>
+        <div class="field"><label for="metaEstatus">Estatus</label><input type="text" id="metaEstatus"></div>
+      </div>
+      <div style="margin-top:14px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+        <button type="button" class="btn btn-danger" id="btnEliminarMeta" onclick="eliminarMetaActual()">Eliminar</button>
+        <button type="button" class="btn btn-primary" onclick="guardarMetaNaviera()">Guardar Meta</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" style="z-index:120;display:none;"></div>
 
   <script type="module">
-    import { db, collection, getDocs, query, orderBy } from './firebase-client.js';
-    import { COLECCIONES, PARAMETROS_DEFAULT } from './js/config-schema.js';
-    import { fechaDisplay, generarCodigoPre } from './js/utils-compliance.js';
-    import {
-      suscribirCandidatos,
-      crearCandidato,
-      guardarCandidato,
-      eliminarCandidato,
-      guardarRegistroStcw,
-      listarStcw,
-      guardarPreEntrevista,
-      archivarPreEntrevista,
-      generarNumerosArchivoFaltantesPre,
-      listarPlantillas,
-      guardarPlantilla,
-      previsualizarPlantilla,
-      listarLogs,
-      leerParametros
-    } from './js/firestore-models.js';
+    import { initAppShell } from './js/app-shell.js';
+    import { initModalsController } from './js/modals-controller.js';
 
-    const statusEl = document.getElementById('app-status');
-    const contadorEl = document.getElementById('contador-candidatos');
+    const tbodyCosta = document.getElementById('tbodyCostaCandidatos');
 
-    let estados = [...PARAMETROS_DEFAULT.estados];
-    let candidatos = [];
-    let plantillas = [];
-
-    const estatusSelect = document.getElementById('cand-estatus');
-    const filtroEstatus = document.getElementById('filtro-estatus');
-    const buscarCand = document.getElementById('buscar-cand');
-    const candBody = document.getElementById('candidates-body');
-
-    function setError(err) {
-      statusEl.textContent = err?.message || String(err || '');
-    }
-
-    function cel(texto) {
-      const td = document.createElement('td');
-      td.textContent = texto ?? '';
-      return td;
-    }
-
-    function poblarEstatus() {
-      estatusSelect.innerHTML = '';
-      filtroEstatus.innerHTML = '';
-
-      const optTodos = document.createElement('option');
-      optTodos.value = '';
-      optTodos.textContent = 'Todos los estatus';
-      filtroEstatus.appendChild(optTodos);
-
-      for (const e of estados) {
-        const o1 = document.createElement('option');
-        o1.value = e;
-        o1.textContent = e;
-        estatusSelect.appendChild(o1);
-
-        const o2 = document.createElement('option');
-        o2.value = e;
-        o2.textContent = e;
-        filtroEstatus.appendChild(o2);
-      }
-    }
-
-    function renderCandidatos() {
-      const texto = buscarCand.value.trim().toLowerCase();
-      const estSel = filtroEstatus.value;
-      const lista = candidatos.filter((c) => {
-        const matchTexto = !texto ||
-          (c.nombre || '').toLowerCase().includes(texto) ||
-          (c.posicion || '').toLowerCase().includes(texto) ||
-          (c.barco || '').toLowerCase().includes(texto) ||
-          (c.id || '').toLowerCase().includes(texto);
-        return matchTexto && (!estSel || c.estatus === estSel);
-      });
-
-      contadorEl.textContent = `${candidatos.length} candidatos`;
-      candBody.innerHTML = '';
-
-      for (const c of lista) {
+    function renderCostaTabla(candidatos = []) {
+      if (!tbodyCosta) return;
+      tbodyCosta.innerHTML = '';
+      for (const c of candidatos) {
         const tr = document.createElement('tr');
-        tr.append(
-          cel(c.id || ''),
-          cel(c.nombre || ''),
-          cel(c.posicion || ''),
-          cel(c.barco || ''),
-          cel(c.fechaEmbDisplay || ''),
-          cel(c.compliance || '0%')
-        );
-
-        const tdEst = document.createElement('td');
-        const sel = document.createElement('select');
-        for (const est of estados) {
-          const opt = document.createElement('option');
-          opt.value = est;
-          opt.textContent = est;
-          if (c.estatus === est) opt.selected = true;
-          sel.appendChild(opt);
+        for (const val of [c.id || '', c.nombre || '', c.posicion || '', c.barco || '', c.fechaEmbDisplay || '', c.compliance || '0%', c.estatus || '']) {
+          const td = document.createElement('td');
+          td.textContent = val;
+          tr.appendChild(td);
         }
-        sel.addEventListener('change', async () => {
-          statusEl.textContent = '';
-          try {
-            await guardarCandidato(c.idDoc, { ...c, estatus: sel.value }, c.estatus);
-          } catch (err) {
-            setError(err);
-          }
-        });
-        tdEst.appendChild(sel);
-
         const tdAcc = document.createElement('td');
         const btn = document.createElement('button');
         btn.type = 'button';
-        btn.textContent = 'Eliminar';
-        btn.addEventListener('click', async () => {
-          statusEl.textContent = '';
-          try {
-            await eliminarCandidato(c.idDoc, c.nombre);
-          } catch (err) {
-            setError(err);
-          }
-        });
+        btn.className = 'btn btn-outline';
+        btn.textContent = 'Abrir';
+        btn.onclick = () => window.abrirModalCandidato?.(c);
         tdAcc.appendChild(btn);
-
-        tr.append(tdEst, tdAcc);
-        candBody.appendChild(tr);
+        tr.appendChild(tdAcc);
+        tbodyCosta.appendChild(tr);
       }
     }
 
-    document.getElementById('candidate-form').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      statusEl.textContent = '';
-      try {
-        await crearCandidato({
-          id: document.getElementById('cand-id').value,
-          nombre: document.getElementById('cand-nombre').value,
-          posicion: document.getElementById('cand-posicion').value,
-          email: document.getElementById('cand-email').value,
-          barco: document.getElementById('cand-barco').value,
-          puerto: document.getElementById('cand-puerto').value,
-          fechaEmbIso: document.getElementById('cand-fecha-emb').value,
-          estatus: estatusSelect.value
-        });
-        e.target.reset();
-      } catch (err) {
-        setError(err);
+    let listaCosta = [];
+    window.CostaMod = {
+      setCompania() { renderCostaTabla(listaCosta); },
+      setCandidatos(items) { listaCosta = items || []; renderCostaTabla(listaCosta); },
+      reordenar() {
+        listaCosta = [...listaCosta].sort((a, b) => (a.nombre || '').localeCompare(b.nombre || ''));
+        renderCostaTabla(listaCosta);
       }
-    });
+    };
+    window.alternarModoVistaCosta = () => renderCostaTabla(listaCosta);
 
-    buscarCand.addEventListener('input', renderCandidatos);
-    filtroEstatus.addEventListener('change', renderCandidatos);
-
-    async function cargarPre() {
-      statusEl.textContent = '';
-      const body = document.getElementById('pre-body');
-      try {
-        const snap = await getDocs(query(collection(db, COLECCIONES.preEntrevista), orderBy('ultimaSincronizacion', 'desc')));
-        body.innerHTML = '';
-        for (const d of snap.docs) {
-          const r = d.data();
-          const tr = document.createElement('tr');
-          const nombreCompleto = `${r.nombre || ''} ${r.apellidos || ''}`.trim();
-          tr.append(
-            cel(r.numeroArchivo || ''),
-            cel(nombreCompleto),
-            cel(fechaDisplay(r.fechaIso)),
-            cel(r.posicionAsignada || r.posicionAplicada || '')
-          );
-          const tdAcc = document.createElement('td');
-          const btnArch = document.createElement('button');
-          btnArch.type = 'button';
-          btnArch.textContent = 'Archivar';
-          btnArch.addEventListener('click', async () => {
-            statusEl.textContent = '';
-            try {
-              await archivarPreEntrevista(d.id);
-              await cargarPre();
-            } catch (err) {
-              setError(err);
-            }
-          });
-          tdAcc.appendChild(btnArch);
-          tr.append(tdAcc);
-          body.appendChild(tr);
-        }
-      } catch (err) {
-        setError(err);
-      }
-    }
-
-    document.getElementById('pre-form').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      statusEl.textContent = '';
-      const nombre = document.getElementById('pre-nombre').value;
-      const apellidos = document.getElementById('pre-apellidos').value;
-      const fechaIsoVal = document.getElementById('pre-fecha').value;
-      const numeroArchivo = document.getElementById('pre-archivo').value || generarCodigoPre(nombre, apellidos, fechaIsoVal);
-      try {
-        await guardarPreEntrevista({
-          numeroArchivo,
-          nombre,
-          apellidos,
-          fechaIso: fechaIsoVal,
-          email: document.getElementById('pre-email').value,
-          posicionAplicada: document.getElementById('pre-pos-ap').value,
-          posicionAsignada: document.getElementById('pre-pos-as').value
-        });
-        e.target.reset();
-        statusEl.textContent = `Pre entrevista guardada (${numeroArchivo}).`;
-        await cargarPre();
-      } catch (err) {
-        setError(err);
-      }
-    });
-
-    document.getElementById('btn-codigos-pre').addEventListener('click', async () => {
-      statusEl.textContent = '';
-      try {
-        const creados = await generarNumerosArchivoFaltantesPre();
-        statusEl.textContent = `Códigos generados: ${creados}`;
-        await cargarPre();
-      } catch (err) {
-        setError(err);
-      }
-    });
-
-    async function cargarStcw() {
-      statusEl.textContent = '';
-      const body = document.getElementById('stcw-body');
-      try {
-        const rows = await listarStcw();
-        body.innerHTML = '';
-        for (const r of rows) {
-          const tr = document.createElement('tr');
-          tr.append(
-            cel(r.matricula),
-            cel(r.nombre),
-            cel(r.totalUsd),
-            cel(r.montoPagado),
-            cel(r.montoPendiente),
-            cel(r.estadoPago)
-          );
-          body.appendChild(tr);
-        }
-      } catch (err) {
-        setError(err);
-      }
-    }
-
-    document.getElementById('stcw-form').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      statusEl.textContent = '';
-      try {
-        await guardarRegistroStcw({
-          matricula: document.getElementById('stcw-matricula').value,
-          nombre: document.getElementById('stcw-nombre').value,
-          totalUsd: document.getElementById('stcw-total').value,
-          montoPagado: document.getElementById('stcw-pagado').value
-        });
-        e.target.reset();
-        await cargarStcw();
-      } catch (err) {
-        setError(err);
-      }
-    });
-
-    async function cargarPlantillas() {
-      statusEl.textContent = '';
-      try {
-        plantillas = await listarPlantillas();
-        const sel = document.getElementById('tpl-select');
-        sel.innerHTML = '';
-        plantillas.forEach((p, i) => {
-          const opt = document.createElement('option');
-          opt.value = String(i);
-          opt.textContent = `${p.id} - ${p.nombre}`;
-          sel.appendChild(opt);
-        });
-      } catch (err) {
-        setError(err);
-      }
-    }
-
-    document.getElementById('tpl-form').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      statusEl.textContent = '';
-      try {
-        await guardarPlantilla({
-          id: document.getElementById('tpl-id').value,
-          nombre: document.getElementById('tpl-nombre').value,
-          asunto: document.getElementById('tpl-asunto').value,
-          cuerpo: document.getElementById('tpl-cuerpo').value
-        });
-        e.target.reset();
-        await cargarPlantillas();
-      } catch (err) {
-        setError(err);
-      }
-    });
-
-    document.getElementById('btn-preview-tpl').addEventListener('click', () => {
-      const tpl = plantillas[Number(document.getElementById('tpl-select').value || 0)];
-      const prev = previsualizarPlantilla(tpl, candidatos[0] || {});
-      document.getElementById('tpl-preview').textContent = `Para: ${prev.email}\nAsunto: ${prev.asunto}\n\n${prev.cuerpo}`;
-    });
-
-    async function cargarLogs() {
-      statusEl.textContent = '';
-      const body = document.getElementById('logs-body');
-      try {
-        const rows = await listarLogs(50);
-        body.innerHTML = '';
-        for (const r of rows) {
-          const tr = document.createElement('tr');
-          tr.append(
-            cel(r.fecha),
-            cel(r.id),
-            cel(r.candidato),
-            cel(r.campo),
-            cel(r.anterior),
-            cel(r.nuevo)
-          );
-          body.appendChild(tr);
-        }
-      } catch (err) {
-        setError(err);
-      }
-    }
-
-    document.getElementById('btn-recargar-logs').addEventListener('click', cargarLogs);
-
-    document.querySelectorAll('nav button[data-tab]').forEach((btn) => {
-      btn.addEventListener('click', async () => {
-        const tab = btn.dataset.tab;
-        document.querySelectorAll('nav button').forEach((b) => b.classList.toggle('active', b === btn));
-        document.querySelectorAll('section[id^="tab-"]').forEach((s) => { s.hidden = s.id !== `tab-${tab}`; });
-        if (tab === 'pre') await cargarPre();
-        if (tab === 'stcw') await cargarStcw();
-        if (tab === 'plantillas') await cargarPlantillas();
-        if (tab === 'logs') await cargarLogs();
-      });
-    });
-
-    leerParametros().then((params) => {
-      if (Array.isArray(params.estados) && params.estados.length) {
-        estados = params.estados;
-        poblarEstatus();
-        renderCandidatos();
-      }
-    }).catch(() => {});
-
-    poblarEstatus();
-    suscribirCandidatos(
-      (items) => { candidatos = items; renderCandidatos(); },
-      (err) => { setError(err); }
-    );
+    initModalsController();
+    initAppShell();
   </script>
 </body>
 </html>
