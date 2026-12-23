@@ -3,34 +3,58 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>VIP Caribbean — Prueba Firebase</title>
+  <title>VIP Caribbean Tracking</title>
 </head>
 <body>
-  <main style="max-width:420px;margin:60px auto;font-family:system-ui,sans-serif;">
-    <h2>Acceso</h2>
-    <input id="email" type="email" placeholder="Correo" style="width:100%;padding:8px;margin-bottom:8px;" />
-    <input id="pass" type="password" placeholder="Contraseña" style="width:100%;padding:8px;margin-bottom:12px;" />
-    <button id="btnLogin" type="button" style="padding:8px 14px;">Entrar</button>
-    <p id="estado" style="margin-top:12px;color:#444;"></p>
+  <section id="login-view">
+    <h1>Acceso</h1>
+    <form id="login-form">
+      <input id="email" type="email" placeholder="Correo" required />
+      <input id="password" type="password" placeholder="Contraseña" required />
+      <button type="submit">Entrar</button>
+    </form>
+    <p id="status"></p>
+  </section>
+
+  <main id="app-view" hidden>
+    <header>
+      <span id="user-label"></span>
+      <button id="logout-btn" type="button">Cerrar sesión</button>
+    </header>
+    <h2>Panel de candidatos</h2>
+    <p>Aquí va tu tabla o formulario.</p>
   </main>
 
-  <script type="module" src="./firebase-client.js"></script>
   <script type="module">
-    const estado = document.getElementById("estado");
-    document.getElementById("btnLogin").addEventListener("click", async () => {
-      const email = document.getElementById("email").value.trim();
-      const pass = document.getElementById("pass").value;
-      if (!email || !pass) {
-        estado.textContent = "Escribe correo y contraseña.";
-        return;
+    import { auth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from './firebase-client.js';
+
+    const loginView = document.getElementById('login-view');
+    const appView = document.getElementById('app-view');
+    const userLabel = document.getElementById('user-label');
+    const statusEl = document.getElementById('status');
+
+    document.getElementById('login-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      statusEl.textContent = 'Entrando...';
+      try {
+        await signInWithEmailAndPassword(auth, e.target.email.value, e.target.password.value);
+        statusEl.textContent = '';
+      } catch (err) {
+        statusEl.textContent = err.message;
       }
-      if (!window.FirebaseBridge) {
-        estado.textContent = "No cargó firebase-client.js";
-        return;
+    });
+
+    document.getElementById('logout-btn').addEventListener('click', () => signOut(auth));
+
+    onAuthStateChanged(auth, (user) => {
+      if (user) {
+        loginView.hidden = true;
+        appView.hidden = false;
+        userLabel.textContent = `Conectado como ${user.email}`;
+      } else {
+        appView.hidden = true;
+        loginView.hidden = false;
       }
-      estado.textContent = "Conectando...";
-      const res = await window.FirebaseBridge.iniciarSesion(email, pass);
-      estado.textContent = res.ok ? `Conectado como ${res.usuario.email}` : res.mensaje;
     });
   </script>
 </body>
