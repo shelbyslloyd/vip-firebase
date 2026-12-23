@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>VIP Caribbean — Prueba Firebase</title>
+</head>
+<body>
+  <main style="max-width:420px;margin:60px auto;font-family:system-ui,sans-serif;">
+    <h2>Acceso</h2>
+    <input id="email" type="email" placeholder="Correo" style="width:100%;padding:8px;margin-bottom:8px;" />
+    <input id="pass" type="password" placeholder="Contraseña" style="width:100%;padding:8px;margin-bottom:12px;" />
+    <button id="btnLogin" type="button" style="padding:8px 14px;">Entrar</button>
+    <p id="estado" style="margin-top:12px;color:#444;"></p>
+  </main>
+
+  <script type="module" src="./firebase-client.js"></script>
+  <script type="module">
+    const estado = document.getElementById("estado");
+    document.getElementById("btnLogin").addEventListener("click", async () => {
+      const email = document.getElementById("email").value.trim();
+      const pass = document.getElementById("pass").value;
+      if (!email || !pass) {
+        estado.textContent = "Escribe correo y contraseña.";
+        return;
+      }
+      if (!window.FirebaseBridge) {
+        estado.textContent = "No cargó firebase-client.js";
+        return;
+      }
+      estado.textContent = "Conectando...";
+      const res = await window.FirebaseBridge.iniciarSesion(email, pass);
+      estado.textContent = res.ok ? `Conectado como ${res.usuario.email}` : res.mensaje;
+    });
+  </script>
+</body>
+</html>
