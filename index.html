@@ -152,8 +152,9 @@
   </section>
 
   <script type="module">
-    import { PARAMETROS_DEFAULT } from './js/config-schema.js';
-    import { generarCodigoPre } from './js/utils-compliance.js';
+    import { db, collection, getDocs, query, orderBy } from './firebase-client.js';
+    import { COLECCIONES, PARAMETROS_DEFAULT } from './js/config-schema.js';
+    import { fechaDisplay, generarCodigoPre } from './js/utils-compliance.js';
     import {
       suscribirCandidatos,
       crearCandidato,
@@ -183,10 +184,36 @@
     const buscarCand = document.getElementById('buscar-cand');
     const candBody = document.getElementById('candidates-body');
 
+    function setError(err) {
+      statusEl.textContent = err?.message || String(err || '');
+    }
+
+    function cel(texto) {
+      const td = document.createElement('td');
+      td.textContent = texto ?? '';
+      return td;
+    }
+
     function poblarEstatus() {
-      estatusSelect.innerHTML = estados.map((e) => `<option value="${e}">${e}</option>`).join('');
-      filtroEstatus.innerHTML = '<option value="">Todos los estatus</option>' +
-        estados.map((e) => `<option value="${e}">${e}</option>`).join('');
+      estatusSelect.innerHTML = '';
+      filtroEstatus.innerHTML = '';
+
+      const optTodos = document.createElement('option');
+      optTodos.value = '';
+      optTodos.textContent = 'Todos los estatus';
+      filtroEstatus.appendChild(optTodos);
+
+      for (const e of estados) {
+        const o1 = document.createElement('option');
+        o1.value = e;
+        o1.textContent = e;
+        estatusSelect.appendChild(o1);
+
+        const o2 = document.createElement('option');
+        o2.value = e;
+        o2.textContent = e;
+        filtroEstatus.appendChild(o2);
+      }
     }
 
     function renderCandidatos() {
@@ -206,17 +233,16 @@
 
       for (const c of lista) {
         const tr = document.createElement('tr');
-        tr.innerHTML = `
-          <td>${c.id || ''}</td>
-          <td>${c.nombre || ''}</td>
-          <td>${c.posicion || ''}</td>
-          <td>${c.barco || ''}</td>
-          <td>${c.fechaEmbDisplay || ''}</td>
-          <td>${c.compliance || '0%'}</td>
-          <td></td>
-          <td></td>
-        `;
+        tr.append(
+          cel(c.id || ''),
+          cel(c.nombre || ''),
+          cel(c.posicion || ''),
+          cel(c.barco || ''),
+          cel(c.fechaEmbDisplay || ''),
+          cel(c.compliance || '0%')
+        );
 
+        const tdEst = document.createElement('td');
         const sel = document.createElement('select');
         for (const est of estados) {
           const opt = document.createElement('option');
@@ -226,26 +252,30 @@
           sel.appendChild(opt);
         }
         sel.addEventListener('change', async () => {
+          statusEl.textContent = '';
           try {
             await guardarCandidato(c.idDoc, { ...c, estatus: sel.value }, c.estatus);
           } catch (err) {
-            statusEl.textContent = err.message;
+            setError(err);
           }
         });
-        tr.children[6].appendChild(sel);
+        tdEst.appendChild(sel);
 
+        const tdAcc = document.createElement('td');
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.textContent = 'Eliminar';
         btn.addEventListener('click', async () => {
+          statusEl.textContent = '';
           try {
             await eliminarCandidato(c.idDoc, c.nombre);
           } catch (err) {
-            statusEl.textContent = err.message;
+            setError(err);
           }
         });
-        tr.children[7].appendChild(btn);
+        tdAcc.appendChild(btn);
 
+        tr.append(tdEst, tdAcc);
         candBody.appendChild(tr);
       }
     }
@@ -266,46 +296,54 @@
         });
         e.target.reset();
       } catch (err) {
-        statusEl.textContent = err.message;
+        setError(err);
       }
     });
 
     buscarCand.addEventListener('input', renderCandidatos);
     filtroEstatus.addEventListener('change', renderCandidatos);
 
-    async function cargarStcw() {
-      const rows = await listarStcw();
-      const body = document.getElementById('stcw-body');
-      body.innerHTML = rows.map((r) => `
-        <tr>
-          <td>${r.matricula}</td>
-          <td>${r.nombre}</td>
-          <td>${r.totalUsd}</td>
-          <td>${r.montoPagado}</td>
-          <td>${r.montoPendiente}</td>
-          <td>${r.estadoPago}</td>
-        </tr>
-      `).join('');
-    }
-
-    document.getElementById('stcw-form').addEventListener('submit', async (e) => {
-      e.preventDefault();
+    async function cargarPre() {
+      statusEl.textContent = '';
+      const body = document.getElementById('pre-body');
       try {
-        await guardarRegistroStcw({
-          matricula: document.getElementById('stcw-matricula').value,
-          nombre: document.getElementById('stcw-nombre').value,
-          totalUsd: document.getElementById('stcw-total').value,
-          montoPagado: document.getElementById('stcw-pagado').value
-        });
-        e.target.reset();
-        await cargarStcw();
+        const snap = await getDocs(query(collection(db, COLECCIONES.preEntrevista), orderBy('ultimaSincronizacion', 'desc')));
+        body.innerHTML = '';
+        for (const d of snap.docs) {
+          const r = d.data();
+          const tr = document.createElement('tr');
+          const nombreCompleto = `${r.nombre || ''} ${r.apellidos || ''}`.trim();
+          tr.append(
+            cel(r.numeroArchivo || ''),
+            cel(nombreCompleto),
+            cel(fechaDisplay(r.fechaIso)),
+            cel(r.posicionAsignada || r.posicionAplicada || '')
+          );
+          const tdAcc = document.createElement('td');
+          const btnArch = document.createElement('button');
+          btnArch.type = 'button';
+          btnArch.textContent = 'Archivar';
+          btnArch.addEventListener('click', async () => {
+            statusEl.textContent = '';
+            try {
+              await archivarPreEntrevista(d.id);
+              await cargarPre();
+            } catch (err) {
+              setError(err);
+            }
+          });
+          tdAcc.appendChild(btnArch);
+          tr.append(tdAcc);
+          body.appendChild(tr);
+        }
       } catch (err) {
-        statusEl.textContent = err.message;
+        setError(err);
       }
-    });
+    }
 
     document.getElementById('pre-form').addEventListener('submit', async (e) => {
       e.preventDefault();
+      statusEl.textContent = '';
       const nombre = document.getElementById('pre-nombre').value;
       const apellidos = document.getElementById('pre-apellidos').value;
       const fechaIsoVal = document.getElementById('pre-fecha').value;
@@ -322,24 +360,83 @@
         });
         e.target.reset();
         statusEl.textContent = `Pre entrevista guardada (${numeroArchivo}).`;
+        await cargarPre();
       } catch (err) {
-        statusEl.textContent = err.message;
+        setError(err);
       }
     });
 
     document.getElementById('btn-codigos-pre').addEventListener('click', async () => {
-      const creados = await generarNumerosArchivoFaltantesPre();
-      statusEl.textContent = `Códigos generados: ${creados}`;
+      statusEl.textContent = '';
+      try {
+        const creados = await generarNumerosArchivoFaltantesPre();
+        statusEl.textContent = `Códigos generados: ${creados}`;
+        await cargarPre();
+      } catch (err) {
+        setError(err);
+      }
+    });
+
+    async function cargarStcw() {
+      statusEl.textContent = '';
+      const body = document.getElementById('stcw-body');
+      try {
+        const rows = await listarStcw();
+        body.innerHTML = '';
+        for (const r of rows) {
+          const tr = document.createElement('tr');
+          tr.append(
+            cel(r.matricula),
+            cel(r.nombre),
+            cel(r.totalUsd),
+            cel(r.montoPagado),
+            cel(r.montoPendiente),
+            cel(r.estadoPago)
+          );
+          body.appendChild(tr);
+        }
+      } catch (err) {
+        setError(err);
+      }
+    }
+
+    document.getElementById('stcw-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      statusEl.textContent = '';
+      try {
+        await guardarRegistroStcw({
+          matricula: document.getElementById('stcw-matricula').value,
+          nombre: document.getElementById('stcw-nombre').value,
+          totalUsd: document.getElementById('stcw-total').value,
+          montoPagado: document.getElementById('stcw-pagado').value
+        });
+        e.target.reset();
+        await cargarStcw();
+      } catch (err) {
+        setError(err);
+      }
     });
 
     async function cargarPlantillas() {
-      plantillas = await listarPlantillas();
-      const sel = document.getElementById('tpl-select');
-      sel.innerHTML = plantillas.map((p, i) => `<option value="${i}">${p.id} - ${p.nombre}</option>`).join('');
+      statusEl.textContent = '';
+      try {
+        plantillas = await listarPlantillas();
+        const sel = document.getElementById('tpl-select');
+        sel.innerHTML = '';
+        plantillas.forEach((p, i) => {
+          const opt = document.createElement('option');
+          opt.value = String(i);
+          opt.textContent = `${p.id} - ${p.nombre}`;
+          sel.appendChild(opt);
+        });
+      } catch (err) {
+        setError(err);
+      }
     }
 
     document.getElementById('tpl-form').addEventListener('submit', async (e) => {
       e.preventDefault();
+      statusEl.textContent = '';
       try {
         await guardarPlantilla({
           id: document.getElementById('tpl-id').value,
@@ -350,7 +447,7 @@
         e.target.reset();
         await cargarPlantillas();
       } catch (err) {
-        statusEl.textContent = err.message;
+        setError(err);
       }
     });
 
@@ -361,17 +458,26 @@
     });
 
     async function cargarLogs() {
-      const rows = await listarLogs(50);
-      document.getElementById('logs-body').innerHTML = rows.map((r) => `
-        <tr>
-          <td>${r.fecha}</td>
-          <td>${r.id}</td>
-          <td>${r.candidato}</td>
-          <td>${r.campo}</td>
-          <td>${r.anterior}</td>
-          <td>${r.nuevo}</td>
-        </tr>
-      `).join('');
+      statusEl.textContent = '';
+      const body = document.getElementById('logs-body');
+      try {
+        const rows = await listarLogs(50);
+        body.innerHTML = '';
+        for (const r of rows) {
+          const tr = document.createElement('tr');
+          tr.append(
+            cel(r.fecha),
+            cel(r.id),
+            cel(r.candidato),
+            cel(r.campo),
+            cel(r.anterior),
+            cel(r.nuevo)
+          );
+          body.appendChild(tr);
+        }
+      } catch (err) {
+        setError(err);
+      }
     }
 
     document.getElementById('btn-recargar-logs').addEventListener('click', cargarLogs);
@@ -381,6 +487,7 @@
         const tab = btn.dataset.tab;
         document.querySelectorAll('nav button').forEach((b) => b.classList.toggle('active', b === btn));
         document.querySelectorAll('section[id^="tab-"]').forEach((s) => { s.hidden = s.id !== `tab-${tab}`; });
+        if (tab === 'pre') await cargarPre();
         if (tab === 'stcw') await cargarStcw();
         if (tab === 'plantillas') await cargarPlantillas();
         if (tab === 'logs') await cargarLogs();
@@ -398,7 +505,7 @@
     poblarEstatus();
     suscribirCandidatos(
       (items) => { candidatos = items; renderCandidatos(); },
-      (err) => { statusEl.textContent = err.message; }
+      (err) => { setError(err); }
     );
   </script>
 </body>
