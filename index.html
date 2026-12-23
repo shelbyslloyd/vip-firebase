@@ -4,6 +4,16 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>VIP Caribbean Tracking</title>
+  <style>
+    body { font-family: system-ui, -apple-system, sans-serif; max-width: 980px; margin: 24px auto; padding: 0 16px; color: #111; }
+    header { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 20px; }
+    form, .toolbar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+    input, select, button { padding: 8px 10px; font-size: 14px; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { border: 1px solid #ddd; padding: 8px; text-align: left; font-size: 14px; }
+    th { background: #f5f5f5; }
+    .msg { color: #b91c1c; min-height: 20px; }
+  </style>
 </head>
 <body>
   <section id="login-view">
@@ -13,45 +23,218 @@
       <input id="password" type="password" placeholder="Contraseña" required />
       <button type="submit">Entrar</button>
     </form>
-    <p id="status"></p>
+    <p id="login-status" class="msg"></p>
   </section>
 
   <main id="app-view" hidden>
     <header>
-      <span id="user-label"></span>
+      <div>
+        <strong>VIP Caribbean Tracking</strong>
+        <div id="user-label"></div>
+      </div>
       <button id="logout-btn" type="button">Cerrar sesión</button>
     </header>
-    <h2>Panel de candidatos</h2>
-    <p>Aquí va tu tabla o formulario.</p>
+
+    <form id="candidate-form">
+      <input id="nombre" type="text" placeholder="Nombre completo" required />
+      <input id="linea" type="text" placeholder="Línea / Barco" required />
+      <input id="puesto" type="text" placeholder="Puesto" required />
+      <select id="estado">
+        <option value="En proceso">En proceso</option>
+        <option value="STCW">STCW</option>
+        <option value="Médico">Médico</option>
+        <option value="Visa">Visa</option>
+        <option value="Embarcado">Embarcado</option>
+      </select>
+      <button type="submit">Guardar candidato</button>
+    </form>
+
+    <div class="toolbar">
+      <input id="buscar" type="search" placeholder="Buscar por nombre o puesto..." />
+      <select id="filtro-estado">
+        <option value="">Todos los estados</option>
+        <option value="En proceso">En proceso</option>
+        <option value="STCW">STCW</option>
+        <option value="Médico">Médico</option>
+        <option value="Visa">Visa</option>
+        <option value="Embarcado">Embarcado</option>
+      </select>
+    </div>
+
+    <p id="app-status" class="msg"></p>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Candidato</th>
+          <th>Línea / Barco</th>
+          <th>Puesto</th>
+          <th>Estado</th>
+          <th>Acciones</th>
+        </tr>
+      </thead>
+      <tbody id="candidates-body"></tbody>
+    </table>
   </main>
 
   <script type="module">
-    import { auth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from './firebase-client.js';
+    import {
+      auth,
+      db,
+      signInWithEmailAndPassword,
+      signOut,
+      onAuthStateChanged,
+      collection,
+      addDoc,
+      updateDoc,
+      deleteDoc,
+      doc,
+      query,
+      orderBy,
+      onSnapshot,
+      serverTimestamp
+    } from './firebase-client.js';
 
+    const ESTADOS = ['En proceso', 'STCW', 'Médico', 'Visa', 'Embarcado'];
     const loginView = document.getElementById('login-view');
     const appView = document.getElementById('app-view');
     const userLabel = document.getElementById('user-label');
-    const statusEl = document.getElementById('status');
+    const loginStatus = document.getElementById('login-status');
+    const appStatus = document.getElementById('app-status');
+    const tbody = document.getElementById('candidates-body');
+    const buscarInput = document.getElementById('buscar');
+    const filtroEstado = document.getElementById('filtro-estado');
+
+    let unsubscribe = null;
+    let candidatos = [];
+
+    function renderTabla() {
+      const texto = buscarInput.value.trim().toLowerCase();
+      const estadoSel = filtroEstado.value;
+
+      const filtrados = candidatos.filter((c) => {
+        const coincideTexto =
+          !texto ||
+          (c.nombre || '').toLowerCase().includes(texto) ||
+          (c.puesto || '').toLowerCase().includes(texto) ||
+          (c.linea || '').toLowerCase().includes(texto);
+        const coincideEstado = !estadoSel || c.estado === estadoSel;
+        return coincideTexto && coincideEstado;
+      });
+
+      tbody.innerHTML = '';
+      for (const c of filtrados) {
+        const tr = document.createElement('tr');
+
+        const tdNombre = document.createElement('td');
+        tdNombre.textContent = c.nombre || '';
+
+        const tdLinea = document.createElement('td');
+        tdLinea.textContent = c.linea || '';
+
+        const tdPuesto = document.createElement('td');
+        tdPuesto.textContent = c.puesto || '';
+
+        const tdEstado = document.createElement('td');
+        const select = document.createElement('select');
+        for (const est of ESTADOS) {
+          const opt = document.createElement('option');
+          opt.value = est;
+          opt.textContent = est;
+          if (c.estado === est) opt.selected = true;
+          select.appendChild(opt);
+        }
+        select.addEventListener('change', async () => {
+          appStatus.textContent = '';
+          try {
+            await updateDoc(doc(db, 'candidatos', c.id), {
+              estado: select.value,
+              actualizadoEn: serverTimestamp()
+            });
+          } catch (err) {
+            appStatus.textContent = err.message;
+          }
+        });
+        tdEstado.appendChild(select);
+
+        const tdAcciones = document.createElement('td');
+        const delBtn = document.createElement('button');
+        delBtn.type = 'button';
+        delBtn.textContent = 'Eliminar';
+        delBtn.addEventListener('click', async () => {
+          appStatus.textContent = '';
+          try {
+            await deleteDoc(doc(db, 'candidatos', c.id));
+          } catch (err) {
+            appStatus.textContent = err.message;
+          }
+        });
+        tdAcciones.appendChild(delBtn);
+
+        tr.append(tdNombre, tdLinea, tdPuesto, tdEstado, tdAcciones);
+        tbody.appendChild(tr);
+      }
+    }
 
     document.getElementById('login-form').addEventListener('submit', async (e) => {
       e.preventDefault();
-      statusEl.textContent = 'Entrando...';
+      loginStatus.textContent = 'Entrando...';
       try {
         await signInWithEmailAndPassword(auth, e.target.email.value, e.target.password.value);
-        statusEl.textContent = '';
+        loginStatus.textContent = '';
       } catch (err) {
-        statusEl.textContent = err.message;
+        loginStatus.textContent = err.message;
       }
     });
 
     document.getElementById('logout-btn').addEventListener('click', () => signOut(auth));
 
+    document.getElementById('candidate-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      appStatus.textContent = '';
+      const form = e.target;
+      try {
+        await addDoc(collection(db, 'candidatos'), {
+          nombre: form.nombre.value.trim(),
+          linea: form.linea.value.trim(),
+          puesto: form.puesto.value.trim(),
+          estado: form.estado.value,
+          creadoPor: auth.currentUser?.email || '',
+          actualizadoEn: serverTimestamp()
+        });
+        form.reset();
+      } catch (err) {
+        appStatus.textContent = err.message;
+      }
+    });
+
+    buscarInput.addEventListener('input', renderTabla);
+    filtroEstado.addEventListener('change', renderTabla);
+
     onAuthStateChanged(auth, (user) => {
+      if (unsubscribe) {
+        unsubscribe();
+        unsubscribe = null;
+      }
       if (user) {
         loginView.hidden = true;
         appView.hidden = false;
         userLabel.textContent = `Conectado como ${user.email}`;
+
+        const q = query(collection(db, 'candidatos'), orderBy('actualizadoEn', 'desc'));
+        unsubscribe = onSnapshot(
+          q,
+          (snap) => {
+            candidatos = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+            renderTabla();
+          },
+          (err) => {
+            appStatus.textContent = err.message;
+          }
+        );
       } else {
+        candidatos = [];
+        tbody.innerHTML = '';
         appView.hidden = true;
         loginView.hidden = false;
       }
