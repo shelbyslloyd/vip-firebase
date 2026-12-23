@@ -1,11 +1,5 @@
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js';
 import {
-  getAuth,
-  signInWithEmailAndPassword,
-  signOut,
-  onAuthStateChanged
-} from 'https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js';
-import {
   getFirestore,
   collection,
   addDoc,
@@ -28,13 +22,9 @@ const firebaseConfig = {
 };
 
 const app = initializeApp(firebaseConfig);
-export const auth = getAuth(app);
 export const db = getFirestore(app);
 
 export {
-  signInWithEmailAndPassword,
-  signOut,
-  onAuthStateChanged,
   collection,
   addDoc,
   updateDoc,
